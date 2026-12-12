@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Kenny Glow
+Comment=Glass and glow icons for kenny-rog
+Inherits=elementary,Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Applications
