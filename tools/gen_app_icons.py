@@ -10,6 +10,8 @@
   org.remmina.Remmina, org.remmina.Remmina-status, remmina
                        - remote desktop in Remmina's blue and green (blue screen showing a
                          remote window, green link from a small far-away screen)
+  kenny-pi-screen-1, kenny-pi-screen-2
+                       - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
 Usage: gen_app_icons.py OUTDIR
 """
@@ -171,6 +173,44 @@ def remote(pal, pal2):
     return s
 
 
+def pi_screen(n, pal, pal2):
+    """A remote Pi screen: a glass single-board computer (generic, not a logo)
+    with a glowing number badge."""
+    hl, hl2 = pal[3], pal2[3]
+    extra = (f'  <defs>\n'
+             f'    <linearGradient id="rim2" x1="0" y1="0" x2="1" y2="1">'
+             f'<stop offset="0" stop-color="{pal2[0]}"/><stop offset="1" stop-color="{pal2[1]}"/></linearGradient>\n'
+             f'  </defs>\n')
+    board = 'M8 32 a9 9 0 0 1 9 -9 h80 a9 9 0 0 1 9 9 v52 a9 9 0 0 1 -9 9 h-80 a9 9 0 0 1 -9 -9 z'
+    s = extra
+    # ports sticking out on the right (drawn first, so the board covers their inner end)
+    for y in (38, 60):
+        s += f'  <rect x="96" y="{y}" width="22" height="16" rx="3" fill="#141821" stroke="url(#rim)" stroke-width="3"/>\n'
+    s += glass(board, pal)
+    # pin header: two rows along the top edge
+    s += "".join(f'  <circle cx="{x}" cy="{y}" r="2.3" fill="{hl}" opacity="0.85"/>\n'
+                 for x in range(22, 81, 7) for y in (32, 39))
+    # processor chip with legs
+    s += (f'  <rect x="26" y="50" width="30" height="30" rx="4" fill="#141821" stroke="{hl}" stroke-width="3"/>\n'
+          f'  <rect x="33" y="57" width="16" height="16" rx="2" fill="url(#lit)" opacity="0.5"/>\n')
+    for i in range(4):
+        x, y = 31 + i * 7, 55 + i * 7
+        s += (f'  <path d="M{x} 46 V50 M{x} 80 V84 M22 {y} H26 M56 {y} H60" stroke="{hl}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>\n')
+    # small parts
+    s += (f'  <rect x="66" y="52" width="16" height="10" rx="2" fill="none" stroke="{hl}" stroke-width="2.5" opacity="0.7"/>\n'
+          f'  <rect x="66" y="68" width="10" height="10" rx="2" fill="none" stroke="{hl}" stroke-width="2.5" opacity="0.7"/>\n')
+    # number badge (lower right)
+    cx, cy, r = 94, 98, 23
+    digit = {1: f'M{cx-4} {cy-9} L{cx+1} {cy-13} V{cy+12} M{cx-6} {cy+12} H{cx+8}',
+             2: f'M{cx-8} {cy-5} a8 8 0 0 1 16 -1 c0 7 -16 10 -16 18 H{cx+9}'}[n]
+    s += (f'  <circle cx="{cx}" cy="{cy}" r="{r + 4}" fill="#141821"/>\n'
+          f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{pal2[2]}" stroke-width="7" opacity="0.5" filter="url(#soft)"/>\n'
+          f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#body)" stroke="url(#rim2)" stroke-width="4"/>\n'
+          f'  <path d="{digit}" fill="none" stroke="{pal2[2]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#softer)"/>\n'
+          f'  <path d="{digit}" fill="none" stroke="{hl2}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -183,6 +223,8 @@ def build():
         "org.remmina.Remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "org.remmina.Remmina-status": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
+        "kenny-pi-screen-1": svg(defs(REMMINA_GREEN) + pi_screen(1, REMMINA_GREEN, REMMINA_BLUE)),
+        "kenny-pi-screen-2": svg(defs(REMMINA_GREEN) + pi_screen(2, REMMINA_GREEN, REMMINA_BLUE)),
     }
 
 
