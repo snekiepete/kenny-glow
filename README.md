@@ -27,3 +27,13 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
   lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
 - apps: roxterm (green glow)
+
+## Setup
+1. Icon theme: `ln -sfn "$PWD/Kenny-Glow" ~/.local/share/icons/Kenny-Glow`, then select it:
+   - with xfsettingsd running: `xfconf-query -c xsettings -p /Net/IconThemeName -s Kenny-Glow`
+   - otherwise: `gtk-icon-theme-name=Kenny-Glow` in `~/.config/gtk-3.0/settings.ini`
+2. Bigger menu icons in GTK menus (optional): `xfconf-query -c xsettings -p /Gtk/IconSizes -n -t string -s "gtk-menu=32,32"`
+3. Fonts: the dock theme uses Aptos (labels, dialogs, menus). Aptos is Microsoft's font and is
+   not included here; install it separately, or change the fonts in the dock's settings.
+4. Dock theme: copy `cairo-dock/theme/Kenny-Glow` to `~/.config/cairo-dock/themes/` and load it
+   from Cairo-Dock's Themes manager.
