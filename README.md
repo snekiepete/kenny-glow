@@ -12,6 +12,9 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
   `python3 tools/gen_session_icons.py Kenny-Glow/scalable/apps`
 - `tools/gen_dock_icons.py` - regenerates dock icons (start-here):
   `python3 tools/gen_dock_icons.py Kenny-Glow/scalable/apps`
+- `tools/gen_app_icons.py` - regenerates application icons (roxterm):
+  `python3 tools/gen_app_icons.py Kenny-Glow/scalable/apps`
+- `cairo-dock/` - Cairo-Dock images: running-app indicator and active-window glow
 - `tools/gen_nm_icons.py` - regenerates the nm-applet icons:
   `python3 tools/gen_nm_icons.py Kenny-Glow/scalable/apps`
 
@@ -22,3 +25,4 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - session (GMenu Session submenu, Logout applet): shut down, restart, log out,
   lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
+- apps: roxterm (green glow)
