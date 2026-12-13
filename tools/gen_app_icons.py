@@ -7,6 +7,9 @@
   cairo-dock           - dock settings (glowing "CD" over a miniature glass dock)
   org.flameshot.Flameshot, flameshot, flameshot-tray
                        - screenshot tool (borderless magenta selection frame + crosshair)
+  org.remmina.Remmina, org.remmina.Remmina-status, remmina
+                       - remote desktop in Remmina's blue and green (blue screen showing a
+                         remote window, green link from a small far-away screen)
 
 Usage: gen_app_icons.py OUTDIR
 """
@@ -129,6 +132,45 @@ def dock_app(pal):
     return s
 
 
+# Remmina's own blue and green (#4a93dd, #20aa73), in Kenny Glow form:
+# rim start, rim end, glow, highlight
+REMMINA_BLUE = ("#8cc4ff", "#4a93dd", "#5aa6f0", "#d6e9ff")
+REMMINA_GREEN = ("#6be3b0", "#20aa73", "#33c98c", "#ccf5e3")
+
+
+def remote(pal, pal2):
+    """Remote desktop (Remmina): a glowing link from a small far-away screen
+    to your own screen, which shows the remote desktop's window and pointer."""
+    hl, hl2 = pal[3], pal2[3]
+    # second palette for the far screen and the link
+    extra = (f'  <defs>\n'
+             f'    <linearGradient id="rim2" x1="0" y1="0" x2="1" y2="1">'
+             f'<stop offset="0" stop-color="{pal2[0]}"/><stop offset="1" stop-color="{pal2[1]}"/></linearGradient>\n'
+             f'  </defs>\n')
+    # far screen (small, upper left)
+    far = 'M8 17 a7 7 0 0 1 7 -7 h38 a7 7 0 0 1 7 7 v22 a7 7 0 0 1 -7 7 h-38 a7 7 0 0 1 -7 -7 z'
+    s = extra
+    s += (f'  <path d="{far}" fill="none" stroke="{pal2[2]}" stroke-width="6" opacity="0.45" filter="url(#soft)"/>\n'
+          f'  <path d="{far}" fill="url(#body)" stroke="url(#rim2)" stroke-width="3.5" stroke-linejoin="round"/>\n'
+          f'  <path d="M34 46 V52 M26 54 H42" stroke="url(#rim2)" stroke-width="3.5" stroke-linecap="round"/>\n'
+          f'  <rect x="16" y="18" width="20" height="14" rx="3" fill="none" stroke="{hl2}" stroke-width="2.5" opacity="0.8"/>\n')
+    # the link: dashed glowing arc with an arrowhead into your screen
+    arc = 'M62 24 C86 18 100 24 102 38'
+    s += (f'  <path d="{arc}" fill="none" stroke="{pal2[2]}" stroke-width="9" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>\n'
+          f'  <path d="{arc}" fill="none" stroke="{hl2}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="7 6"/>\n'
+          f'  <path d="M95 34 L102.5 44 L109 33" fill="none" stroke="{hl2}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>\n')
+    # your screen (large, lower right) with a stand
+    near = 'M34 57 a9 9 0 0 1 9 -9 h66 a9 9 0 0 1 9 9 v38 a9 9 0 0 1 -9 9 h-66 a9 9 0 0 1 -9 -9 z'
+    s += glass(near, pal)
+    s += f'  <path d="M76 104 V113 M60 116 H92" stroke="url(#rim)" stroke-width="4.5" stroke-linecap="round"/>\n'
+    # the remote desktop's window inside, with a pointer
+    s += (f'  <rect x="45" y="58" width="44" height="32" rx="4" fill="url(#lit)" fill-opacity="0.18" stroke="{hl}" stroke-width="3"/>\n'
+          f'  <line x1="45" y1="66" x2="89" y2="66" stroke="{hl}" stroke-width="2.5" opacity="0.8"/>\n'
+          f'  <path d="M92 72 L92 94 L98 88 L102 97 L106 95 L102 86 L110 86 Z" fill="{pal[2]}" opacity="0.6" filter="url(#softer)"/>\n'
+          f'  <path d="M92 72 L92 94 L98 88 L102 97 L106 95 L102 86 L110 86 Z" fill="{hl}" stroke="#141821" stroke-width="2" stroke-linejoin="round"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -138,6 +180,9 @@ def build():
         "org.flameshot.Flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
         "flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
         "flameshot-tray": svg(defs(MAGENTA) + screenshot(MAGENTA)),
+        "org.remmina.Remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
+        "org.remmina.Remmina-status": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
+        "remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
     }
 
 
