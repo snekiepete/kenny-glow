@@ -2,11 +2,18 @@
 Name=Kenny Glow
 Comment=Glass and glow icons for kenny-rog
 Inherits=elementary,Adwaita,hicolor
-Directories=scalable/apps
+Directories=scalable/apps,256x256/apps
 
 [scalable/apps]
 Size=128
 MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Applications
+
+[256x256/apps]
+Size=256
+MinSize=16
 MaxSize=512
 Type=Scalable
 Context=Applications

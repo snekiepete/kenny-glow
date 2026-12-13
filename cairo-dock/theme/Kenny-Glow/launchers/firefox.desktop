@@ -16,7 +16,7 @@ sep_display=
 Name=
 
 #S+[Default] Image's name or path:
-Icon=
+Icon=/home/jeff/Downloads/Firefox_bw.png
 
 #s[Default] Command to launch on click:
 #{Example: nautilus --no-desktop, gedit, etc. It will be run in a shell.}
@@ -46,7 +46,7 @@ Path=
 ShowOnViewport=0
 
 #f[0;100] Order you want for this launcher among the others:
-Order=-9.56805419921875
+Order=0
 
 Icon Type=0
 Type=Application

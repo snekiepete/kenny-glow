@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate session icons (shut down, restart, log out, lock, switch user,
-suspend, hibernate, scheduled shut-down) in the Kenny Glow style.
+suspend, hibernate, scheduled shut-down) and system-run in the Kenny Glow style.
 
 Usage: gen_session_icons.py OUTDIR
 """
@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_nm_icons import defs, tile, svg, CYAN, AMBER, DARK, PLATE  # noqa: E402
+from gen_nm_icons import defs, tile, svg, CYAN, AMBER, GRAY, DARK, PLATE  # noqa: E402
 
 RED = ("#ff6b7a", "#ff2d75", "#ff4d6d", "#ffd0d8")
 VIOLET = ("#c3a6ff", "#6f5bff", "#9b7bff", "#e6dcff")
@@ -128,6 +128,32 @@ def power_badge():
             + power(pal, cx=96, cy=98, r=10, width=4).replace('url(#lit)', pal[0]))
 
 
+def gear_path(cx, cy, r_out, r_in, teeth, phase=0.0):
+    """Closed gear outline: trapezoid teeth around a circle."""
+    pts = []
+    step = 2 * math.pi / teeth
+    for i in range(teeth):
+        a = phase + i * step
+        for da, r in ((-0.30, r_in), (-0.17, r_out), (0.17, r_out), (0.30, r_in)):
+            ang = a + da * step * 2
+            pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + " Z"
+
+
+def run(pal):
+    """Borderless glass gears (no tile), like the app icons."""
+    hl = pal[3]
+    big = gear_path(52, 54, 44, 35, 10)
+    small = gear_path(94, 94, 27, 20, 8, phase=0.2)
+    out = ""
+    for d in (big, small):
+        out += (f'  <path d="{d}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+                f'  <path d="{d}" fill="url(#body)" stroke="url(#lit)" stroke-width="4" stroke-linejoin="round"/>\n')
+    out += (f'  <circle cx="52" cy="54" r="14" fill="none" stroke="{hl}" stroke-width="5"/>\n'
+            f'  <circle cx="94" cy="94" r="8" fill="none" stroke="{hl}" stroke-width="4"/>\n')
+    return out
+
+
 def build():
     icons = {}
     icons["system-shutdown"] = svg(defs(RED) + tile(RED) + power(RED))
@@ -138,6 +164,7 @@ def build():
     icons["system-suspend"] = svg(defs(VIOLET) + tile(VIOLET) + suspend(VIOLET))
     icons["system-hibernate"] = svg(defs(VIOLET) + tile(VIOLET) + hibernate(VIOLET))
     icons["appointment-soon"] = svg(defs(AMBER) + tile(AMBER) + clock(AMBER) + power_badge())
+    icons["system-run"] = svg(defs(GRAY) + run(GRAY))
     return icons
 
 

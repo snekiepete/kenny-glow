@@ -24,9 +24,9 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
   connecting animation (3 stages x 11 frames), VPN active and connecting
 - touchpad-tray: on/off
 - session (GMenu Session submenu, Logout applet): shut down, restart, log out,
-  lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon)
+  lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon), run (system-run)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
-- apps: roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
+- apps: Firefox (third-party GPL icon, see CREDITS.md); roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
 - style: most app icons and nm-applet are borderless glass objects (like touchpad-tray); roxterm, session and menu icons keep the glass tile
 
 ## Setup
@@ -38,3 +38,6 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
    not included here; install it separately, or change the fonts in the dock's settings.
 4. Dock theme: copy `cairo-dock/theme/Kenny-Glow` to `~/.config/cairo-dock/themes/` and load it
    from Cairo-Dock's Themes manager.
+
+## License
+GPL-3.0-or-later (see `LICENSE`). Third-party icons and their credits are listed in `CREDITS.md`.
