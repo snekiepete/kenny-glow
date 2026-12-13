@@ -15,7 +15,10 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - `tools/gen_app_icons.py` - regenerates application icons (roxterm):
   `python3 tools/gen_app_icons.py Kenny-Glow/scalable/apps`
 - `cairo-dock/` - Cairo-Dock images: running-app indicator, separator, grouped-windows badge
+- `cairo-dock/clock/Kenny-Glow/` - analog theme for the Clock applet (copy to /usr/share/cairo-dock/plug-ins/clock/themes/)
 - `cairo-dock/theme/Kenny-Glow/` - full Cairo-Dock theme (copy to ~/.config/cairo-dock/themes/ and load it from the Themes manager)
+- `tools/gen_clock_theme.py` - regenerates the Clock applet theme:
+  `python3 tools/gen_clock_theme.py cairo-dock/clock/Kenny-Glow`
 - `tools/gen_nm_icons.py` - regenerates the nm-applet icons:
   `python3 tools/gen_nm_icons.py Kenny-Glow/scalable/apps`
 
