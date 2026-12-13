@@ -4,6 +4,7 @@
   roxterm              - terminal (green glow)
   system-file-manager  - file manager, e.g. PCManFM (borderless amber glass folder)
   l3afpad              - text editor (borderless cyan glass page and pencil)
+  cairo-dock           - dock settings (glowing "CD" over a miniature glass dock)
   org.flameshot.Flameshot, flameshot, flameshot-tray
                        - screenshot tool (borderless magenta selection frame + crosshair)
 
@@ -110,11 +111,30 @@ def screenshot(pal):
     return s
 
 
+def dock_app(pal):
+    hl = pal[3]
+    # glowing "CD" lettering (own drawing, not a logo)
+    letters = ('M47 26 A20 20 0 1 0 47 58'            # C: open arc
+               ' M60 22 V62 H70 A20 20 0 0 0 70 22 Z')  # D
+    s = (f'  <path d="{letters}" fill="none" stroke="{pal[2]}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#softer)"/>\n'
+         f'  <path d="{letters}" fill="none" stroke="url(#lit)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>\n'
+         f'  <path d="{letters}" fill="none" stroke="{hl}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>\n')
+    # miniature glass dock with three tiles in mixed colors
+    bar = 'M22 94 a8 8 0 0 1 8 -8 h68 a8 8 0 0 1 8 8 v6 a8 8 0 0 1 -8 8 h-68 a8 8 0 0 1 -8 -8 z'
+    s += (f'  <path d="{bar}" fill="none" stroke="{pal[2]}" stroke-width="6" opacity="0.45" filter="url(#soft)"/>\n'
+          f'  <path d="{bar}" fill="url(#body)" stroke="url(#rim)" stroke-width="3"/>\n')
+    for x, col in ((34, "#ffb347"), (55, "#3fd8ff"), (76, "#f05cff")):
+        s += (f'  <rect x="{x - 2}" y="{72}" width="22" height="22" rx="6" fill="{col}" opacity="0.5" filter="url(#softer)"/>\n'
+              f'  <rect x="{x}" y="74" width="18" height="18" rx="5" fill="#141821" stroke="{col}" stroke-width="3"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
         "system-file-manager": svg(defs(AMBER) + folder_bare(AMBER)),
         "l3afpad": svg(defs(CYAN) + editor_bare(CYAN)),
+        "cairo-dock": svg(defs(CYAN) + dock_app(CYAN)),
         "org.flameshot.Flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
         "flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
         "flameshot-tray": svg(defs(MAGENTA) + screenshot(MAGENTA)),

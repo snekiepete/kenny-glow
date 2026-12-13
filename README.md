@@ -29,7 +29,7 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - session (GMenu Session submenu, Logout applet): shut down, restart, log out,
   lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon), run (system-run)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
-- apps: Firefox (third-party GPL icon, see CREDITS.md); Flameshot (magenta selection frame); roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
+- apps: Firefox (third-party GPL icon, see CREDITS.md); Cairo-Dock (glowing CD over a mini dock); Flameshot (magenta selection frame); roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
 - style: most app icons and nm-applet are borderless glass objects (like touchpad-tray); roxterm, session and menu icons keep the glass tile
 
 ## Setup
@@ -44,3 +44,7 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 
 ## License
 GPL-3.0-or-later (see `LICENSE`). Third-party icons and their credits are listed in `CREDITS.md`.
+5. Cairo-Dock's own menu icon is a fixed file, not a theme icon. To use the Kenny Glow one:
+   `sudo cp Kenny-Glow/scalable/apps/cairo-dock.svg /usr/share/cairo-dock/cairo-dock.svg`
+   and add `NoUpgrade = usr/share/cairo-dock/cairo-dock.svg` under `[options]` in `/etc/pacman.conf`
+   so package updates keep it (the stock file is then saved as `.pacnew`).
