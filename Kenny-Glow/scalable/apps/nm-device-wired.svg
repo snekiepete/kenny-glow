@@ -12,14 +12,14 @@
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
   </defs>
-  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#3fd8ff" stroke-width="6" opacity="0.45" filter="url(#soft)"/>
-  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>
-  <path d="M38 46 a6 6 0 0 1 6 -6 h40 a6 6 0 0 1 6 6 v34 a6 6 0 0 1 -6 6 h-10 v8 h-20 v-8 h-10 a6 6 0 0 1 -6 -6 z" fill="none" stroke="#3fd8ff" stroke-width="7" opacity="0.6" filter="url(#softer)"/>
-  <path d="M38 46 a6 6 0 0 1 6 -6 h40 a6 6 0 0 1 6 6 v34 a6 6 0 0 1 -6 6 h-10 v8 h-20 v-8 h-10 a6 6 0 0 1 -6 -6 z" fill="#1d222d" stroke="url(#lit)" stroke-width="4.5" stroke-linejoin="round"/>
-  <line x1="45" y1="50" x2="45" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="52" y1="50" x2="52" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="59" y1="50" x2="59" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="66" y1="50" x2="66" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="73" y1="50" x2="73" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="80" y1="50" x2="80" y2="61" stroke="#c4f9ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 30 a10 10 0 0 1 10 -10 h76 a10 10 0 0 1 10 10 v60 a10 10 0 0 1 -10 10 h-18 v14 h-40 v-14 h-18 a10 10 0 0 1 -10 -10 z" fill="none" stroke="#3fd8ff" stroke-width="7" opacity="0.45" filter="url(#soft)"/>
+  <path d="M16 30 a10 10 0 0 1 10 -10 h76 a10 10 0 0 1 10 10 v60 a10 10 0 0 1 -10 10 h-18 v14 h-40 v-14 h-18 a10 10 0 0 1 -10 -10 z" fill="url(#body)" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="34" y1="34" x2="34" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="43" y1="34" x2="43" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="52" y1="34" x2="52" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="61" y1="34" x2="61" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="70" y1="34" x2="70" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="79" y1="34" x2="79" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="88" y1="34" x2="88" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="97" y1="34" x2="97" y2="54" stroke="#c4f9ff" stroke-width="4" stroke-linecap="round"/>
 </svg>

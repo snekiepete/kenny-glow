@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate nm-applet icons in the touchpad-tray "glass + glow" style.
+"""Generate nm-applet icons in the borderless Kenny Glow style (glass objects, no tile).
+Also provides the shared building blocks (defs, tile, svg, palettes) for the other generators.
 
 Usage: gen_nm_icons.py OUTDIR
 Writes OUTDIR/*.svg plus -symbolic.svg symlinks for the names nm-applet asks for.
@@ -131,21 +132,99 @@ def spinner(pal, frame, nframes):
             f'  </g>\n')
 
 
+# ---- borderless style (glass objects, no tile) ----
+B_CX, B_BASE_Y = 64, 106
+B_RADII = (34, 58, 82)
+B_WIDTH = 15
+UNLIT_RIM = "#4a5366"
+UNLIT_FILL = "#1b2029"
+
+
+def glass(path_d, pal, rim=4):
+    return (f'  <path d="{path_d}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+            f'  <path d="{path_d}" fill="url(#body)" stroke="url(#rim)" stroke-width="{rim}" stroke-linejoin="round"/>\n')
+
+
+def b_arc(r):
+    a0, a1 = math.radians(225), math.radians(315)
+    x0, y0 = B_CX + r * math.cos(a0), B_BASE_Y + r * math.sin(a0)
+    x1, y1 = B_CX + r * math.cos(a1), B_BASE_Y + r * math.sin(a1)
+    return f"M{x0:.1f} {y0:.1f} A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}"
+
+
+def wifi_bare(levels_lit, pal, lit_set=None):
+    lit = set(range(levels_lit)) if lit_set is None else set(lit_set)
+    out = ""
+    for i in range(4):
+        on = i in lit
+        if i == 0:
+            el = f'<circle cx="{B_CX}" cy="{B_BASE_Y - 6}" r="11" '
+            if on:
+                out += f'  {el}fill="{pal[2]}" opacity="0.7" filter="url(#softer)"/>\n  {el}fill="url(#lit)"/>\n'
+            else:
+                out += f'  {el}fill="{UNLIT_FILL}" stroke="{UNLIT_RIM}" stroke-width="2.5"/>\n'
+        else:
+            d = b_arc(B_RADII[i - 1])
+            if on:
+                out += (f'  <path d="{d}" fill="none" stroke="{pal[2]}" stroke-width="{B_WIDTH + 2}" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>\n'
+                        f'  <path d="{d}" fill="none" stroke="url(#lit)" stroke-width="{B_WIDTH}" stroke-linecap="round"/>\n')
+            else:  # a dark glass band with a faint rim
+                out += (f'  <path d="{d}" fill="none" stroke="{UNLIT_RIM}" stroke-width="{B_WIDTH}" stroke-linecap="round"/>\n'
+                        f'  <path d="{d}" fill="none" stroke="{UNLIT_FILL}" stroke-width="{B_WIDTH - 5}" stroke-linecap="round"/>\n')
+    return out
+
+
+def wired_bare(pal):
+    hl = pal[3]
+    port = 'M16 30 a10 10 0 0 1 10 -10 h76 a10 10 0 0 1 10 10 v60 a10 10 0 0 1 -10 10 h-18 v14 h-40 v-14 h-18 a10 10 0 0 1 -10 -10 z'
+    pins = "".join(
+        f'  <line x1="{x}" y1="34" x2="{x}" y2="54" stroke="{hl}" stroke-width="4" stroke-linecap="round"/>\n'
+        for x in range(34, 100, 9))
+    return glass(port, pal) + pins
+
+
+SHIELD_BARE = 'M64 8 L110 25 V62 C110 92 90 110 64 120 C38 110 18 92 18 62 V25 Z'
+
+
+def shield_bare(pal):
+    hl = pal[3]
+    return (glass(SHIELD_BARE, pal)
+            + f'  <path d="M53 64 v-8 a11 11 0 0 1 22 0 v8" fill="none" stroke="{hl}" stroke-width="5"/>\n'
+            + f'  <rect x="47" y="62" width="34" height="26" rx="5" fill="{hl}"/>\n'
+            + f'  <circle cx="64" cy="74" r="4" fill="{PLATE}"/>\n')
+
+
+def spinner_bare(pal, frame, nframes):
+    ang = frame * 360 / nframes
+    r = 54
+    d = f"M{CX} {64 - r} A{r} {r} 0 0 1 {CX + r * 0.87:.1f} {64 - r * 0.5:.1f}"
+    return (f'  <g transform="rotate({ang:.1f} 64 64)">\n'
+            f'    <path d="{d}" fill="none" stroke="{pal[2]}" stroke-width="8" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>\n'
+            f'    <path d="{d}" fill="none" stroke="url(#lit)" stroke-width="5" stroke-linecap="round"/>\n'
+            f'  </g>\n')
+
+
+def slash_bare():
+    return f'''  <line x1="18" y1="112" x2="110" y2="20" stroke="{DARK}" stroke-width="14" stroke-linecap="round"/>
+  <line x1="18" y1="112" x2="110" y2="20" stroke="{RED}" stroke-width="7" stroke-linecap="round"/>
+'''
+
+
 def build():
     icons = {}
     levels = {"00": 0, "25": 1, "50": 2, "75": 3, "100": 4}
     for name, n in levels.items():
         pal = AMBER if n <= 1 else CYAN   # weak signal reads amber
-        base = defs(pal) + tile(pal) + wifi(max(n, 0), pal)
+        base = defs(pal) + wifi_bare(n, pal)
         icons[f"nm-signal-{name}"] = svg(base)
         icons[f"nm-signal-{name}-secure"] = svg(base + lock_badge(pal))
     icons["nm-device-wireless"] = icons["nm-signal-100"]
     icons["nm-adhoc"] = icons["nm-signal-100"]
 
-    icons["nm-device-wired"] = svg(defs(CYAN) + tile(CYAN) + wired(CYAN))
-    icons["nm-device-wired-secure"] = svg(defs(CYAN) + tile(CYAN) + wired(CYAN) + lock_badge(CYAN))
+    icons["nm-device-wired"] = svg(defs(CYAN) + wired_bare(CYAN))
+    icons["nm-device-wired-secure"] = svg(defs(CYAN) + wired_bare(CYAN) + lock_badge(CYAN))
 
-    icons["nm-no-connection"] = svg(defs(GRAY) + tile(GRAY, glow=False) + wifi(0, GRAY) + slash())
+    icons["nm-no-connection"] = svg(defs(GRAY) + wifi_bare(0, GRAY) + slash_bare())
 
     # Connecting: 3 stages x 11 frames.
     # stage 1: one element sweeps outward; stage 2: arcs fill up; stage 3: fill up, turning cyan.
@@ -154,12 +233,12 @@ def build():
         for f in range(1, 12):
             k = (f - 1) % 4
             lit = [k] if stage == 1 else list(range(k + 1))
-            icons[f"nm-stage0{stage}-connecting{f:02d}"] = svg(defs(pal) + tile(pal) + wifi(0, pal, lit))
+            icons[f"nm-stage0{stage}-connecting{f:02d}"] = svg(defs(pal) + wifi_bare(0, pal, lit))
 
-    icons["nm-vpn-active-lock"] = svg(defs(CYAN) + tile(CYAN) + shield(CYAN))
+    icons["nm-vpn-active-lock"] = svg(defs(CYAN) + shield_bare(CYAN))
     icons["nm-vpn-standalone-lock"] = icons["nm-vpn-active-lock"]
     for f in range(1, 15):
-        icons[f"nm-vpn-connecting{f:02d}"] = svg(defs(AMBER) + tile(AMBER) + shield(AMBER) + spinner(AMBER, f - 1, 14))
+        icons[f"nm-vpn-connecting{f:02d}"] = svg(defs(AMBER) + shield_bare(AMBER) + spinner_bare(AMBER, f - 1, 14))
     return icons
 
 

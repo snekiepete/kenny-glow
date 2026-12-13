@@ -26,7 +26,8 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - session (GMenu Session submenu, Logout applet): shut down, restart, log out,
   lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
-- apps: roxterm (green glow)
+- apps: roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
+- style: app and nm-applet icons are borderless glass objects (like touchpad-tray); session and menu icons keep the glass tile
 
 ## Setup
 1. Icon theme: `ln -sfn "$PWD/Kenny-Glow" ~/.local/share/icons/Kenny-Glow`, then select it:

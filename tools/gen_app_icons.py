@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate application icons in the Kenny Glow style.
 
-  roxterm  - terminal (green glow)
+  roxterm              - terminal (green glow)
+  system-file-manager  - file manager, e.g. PCManFM (borderless amber glass folder)
+  l3afpad              - text editor (borderless cyan glass page and pencil)
 
 Usage: gen_app_icons.py OUTDIR
 """
@@ -9,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_nm_icons import defs, tile, svg, PLATE  # noqa: E402
+from gen_nm_icons import defs, tile, svg, PLATE, CYAN, AMBER  # noqa: E402
 
 GREEN = ("#8dffbf", "#1fbf6a", "#4dff9a", "#d6ffe6")
 
@@ -28,8 +30,67 @@ def terminal(pal):
     return bar + glow + lit
 
 
+def folder(pal):
+    hl = pal[3]
+    back = 'M28 46 a6 6 0 0 1 6 -6 h18 l8 8 h34 a6 6 0 0 1 6 6 v34 a6 6 0 0 1 -6 6 h-60 a6 6 0 0 1 -6 -6 z'
+    front = 'M28 60 a4 4 0 0 1 4 -4 h64 a4 4 0 0 1 4 4 v28 a6 6 0 0 1 -6 6 h-60 a6 6 0 0 1 -6 -6 z'
+    return (f'  <path d="{back}" fill="none" stroke="{pal[2]}" stroke-width="8" opacity="0.6" filter="url(#softer)"/>\n'
+            f'  <path d="{back}" fill="{PLATE}" stroke="url(#lit)" stroke-width="4" stroke-linejoin="round"/>\n'
+            f'  <path d="{front}" fill="url(#lit)" fill-opacity="0.28" stroke="url(#lit)" stroke-width="4" stroke-linejoin="round"/>\n'
+            f'  <line x1="40" y1="68" x2="88" y2="68" stroke="{hl}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>\n')
+
+
+def editor(pal):
+    hl = pal[3]
+    page = (f'  <rect x="34" y="26" width="48" height="66" rx="7" fill="none" stroke="{pal[2]}" stroke-width="8" opacity="0.6" filter="url(#softer)"/>\n'
+            f'  <rect x="34" y="26" width="48" height="66" rx="7" fill="{PLATE}" stroke="url(#lit)" stroke-width="4"/>\n')
+    lines = "".join(
+        f'  <line x1="43" y1="{y}" x2="{x2}" y2="{y}" stroke="{hl}" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>\n'
+        for y, x2 in ((40, 73), (51, 73), (62, 66), (73, 58)))
+    pencil = (f'  <path d="M66 96 L96 66" fill="none" stroke="{pal[2]}" stroke-width="13" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>\n'
+              f'  <path d="M70 92 L96 66" fill="none" stroke="url(#lit)" stroke-width="10" stroke-linecap="round"/>\n'
+              f'  <path d="M64 98 L67 87 L75 95 Z" fill="{hl}"/>\n'
+              f'  <path d="M89 69 L93 73" stroke="{PLATE}" stroke-width="3"/>\n')
+    return page + lines + pencil
+
+
+def glass(path_d, pal, rim=4):
+    """A borderless glass object (like the touchpad-tray icons): soft outer glow,
+    dark glass body, glowing gradient rim."""
+    return (f'  <path d="{path_d}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+            f'  <path d="{path_d}" fill="url(#body)" stroke="url(#rim)" stroke-width="{rim}" stroke-linejoin="round"/>\n')
+
+
+def folder_bare(pal):
+    hl = pal[3]
+    back = 'M12 32 a9 9 0 0 1 9 -9 h28 l11 11 h47 a9 9 0 0 1 9 9 v54 a9 9 0 0 1 -9 9 h-86 a9 9 0 0 1 -9 -9 z'
+    front = 'M12 52 a6 6 0 0 1 6 -6 h92 a6 6 0 0 1 6 6 v44 a9 9 0 0 1 -9 9 h-86 a9 9 0 0 1 -9 -9 z'
+    return (glass(back, pal)
+            + f'  <path d="{front}" fill="url(#lit)" fill-opacity="0.22" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>\n'
+            + f'  <line x1="28" y1="60" x2="100" y2="60" stroke="{hl}" stroke-width="3" stroke-linecap="round" opacity="0.6"/>\n')
+
+
+def editor_bare(pal):
+    hl = pal[3]
+    page = 'M26 20 a9 9 0 0 1 9 -9 h44 l18 18 v80 a9 9 0 0 1 -9 9 h-53 a9 9 0 0 1 -9 -9 z'
+    fold = (f'  <path d="M79 11 v12 a6 6 0 0 0 6 6 h12" fill="none" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>\n')
+    lines = "".join(
+        f'  <line x1="38" y1="{y}" x2="{x2}" y2="{y}" stroke="{hl}" stroke-width="4" stroke-linecap="round" opacity="0.85"/>\n'
+        for y, x2 in ((42, 84), (56, 84), (70, 74), (84, 62)))
+    pencil = (f'  <path d="M66 112 L112 66" fill="none" stroke="{pal[2]}" stroke-width="17" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>\n'
+              f'  <path d="M72 106 L112 66" fill="none" stroke="#141821" stroke-width="18" stroke-linecap="round"/>\n'
+              f'  <path d="M72 106 L112 66" fill="none" stroke="url(#lit)" stroke-width="12" stroke-linecap="round"/>\n'
+              f'  <path d="M62 116 L66 101 L77 112 Z" fill="{hl}" stroke="#141821" stroke-width="2" stroke-linejoin="round"/>\n'
+              f'  <path d="M102 72 L106 76" stroke="#141821" stroke-width="3.5"/>\n')
+    return glass(page, pal) + fold + lines + pencil
+
+
 def build():
-    return {"roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN))}
+    return {
+        "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
+        "system-file-manager": svg(defs(AMBER) + folder_bare(AMBER)),
+        "l3afpad": svg(defs(CYAN) + editor_bare(CYAN)),
+    }
 
 
 def main():
