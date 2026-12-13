@@ -8,6 +8,8 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 
 ## Contents
 - `Kenny-Glow/` - the theme itself (symlink it into `~/.local/share/icons/`)
+- `tools/gen_session_icons.py` - regenerates the session icons:
+  `python3 tools/gen_session_icons.py Kenny-Glow/scalable/apps`
 - `tools/gen_nm_icons.py` - regenerates the nm-applet icons:
   `python3 tools/gen_nm_icons.py Kenny-Glow/scalable/apps`
 
@@ -15,3 +17,5 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - nm-applet: Wi-Fi signal (+secure), wired (+secure), no connection,
   connecting animation (3 stages x 11 frames), VPN active and connecting
 - touchpad-tray: on/off
+- session (GMenu Session submenu, Logout applet): shut down, restart, log out,
+  lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon)
