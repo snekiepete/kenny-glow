@@ -14,7 +14,7 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
   `python3 tools/gen_dock_icons.py Kenny-Glow/scalable/apps`
 - `tools/gen_app_icons.py` - regenerates application icons (roxterm):
   `python3 tools/gen_app_icons.py Kenny-Glow/scalable/apps`
-- `cairo-dock/` - Cairo-Dock images: running-app indicator, separator
+- `cairo-dock/` - Cairo-Dock images: running-app indicator, separator, grouped-windows badge
 - `cairo-dock/theme/Kenny-Glow/` - full Cairo-Dock theme (copy to ~/.config/cairo-dock/themes/ and load it from the Themes manager)
 - `tools/gen_nm_icons.py` - regenerates the nm-applet icons:
   `python3 tools/gen_nm_icons.py Kenny-Glow/scalable/apps`
@@ -26,7 +26,7 @@ Inherits from elementary, then Adwaita, then hicolor, so only redrawn icons chan
 - session (GMenu Session submenu, Logout applet): shut down, restart, log out,
   lock screen, switch user, suspend, hibernate, scheduled shut-down (appointment-soon), run (system-run)
 - dock: start-here (Applications Menu / GMenu); the Logout applet uses system-shutdown
-- apps: Firefox (third-party GPL icon, see CREDITS.md); roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
+- apps: Firefox (third-party GPL icon, see CREDITS.md); Flameshot (magenta selection frame); roxterm (green glow); PCManFM (system-file-manager) and l3afpad as borderless glass objects
 - style: most app icons and nm-applet are borderless glass objects (like touchpad-tray); roxterm, session and menu icons keep the glass tile
 
 ## Setup

@@ -4,6 +4,8 @@
   roxterm              - terminal (green glow)
   system-file-manager  - file manager, e.g. PCManFM (borderless amber glass folder)
   l3afpad              - text editor (borderless cyan glass page and pencil)
+  org.flameshot.Flameshot, flameshot, flameshot-tray
+                       - screenshot tool (borderless magenta selection frame + crosshair)
 
 Usage: gen_app_icons.py OUTDIR
 """
@@ -85,11 +87,37 @@ def editor_bare(pal):
     return glass(page, pal) + fold + lines + pencil
 
 
+MAGENTA = ("#ff8ad8", "#c03cff", "#f05cff", "#ffe0f7")
+
+
+def screenshot(pal):
+    hl = pal[3]
+    # translucent glass inside the selection
+    s = (f'  <rect x="18" y="18" width="92" height="92" rx="10" fill="url(#body)" opacity="0.85"/>\n'
+         f'  <rect x="18" y="18" width="92" height="92" rx="10" fill="none" stroke="{pal[2]}" stroke-width="2" stroke-dasharray="6 6" opacity="0.7"/>\n')
+    # four glowing corner brackets
+    corners = ("M14 40 V24 a10 10 0 0 1 10 -10 H40", "M88 14 H104 a10 10 0 0 1 10 10 V40",
+               "M114 88 V104 a10 10 0 0 1 -10 10 H88", "M40 114 H24 a10 10 0 0 1 -10 -10 V88")
+    for d in corners:
+        s += (f'  <path d="{d}" fill="none" stroke="{pal[2]}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#softer)"/>\n'
+              f'  <path d="{d}" fill="none" stroke="url(#lit)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>\n')
+    # crosshair with a center ring
+    s += (f'  <path d="M64 42 V54 M64 74 V86 M42 64 H54 M74 64 H86" stroke="{hl}" stroke-width="4" stroke-linecap="round"/>\n'
+          f'  <circle cx="64" cy="64" r="7" fill="none" stroke="{hl}" stroke-width="3.5"/>\n')
+    # spark: the "snap"
+    s += (f'  <path d="M98 22 L101 31 L110 34 L101 37 L98 46 L95 37 L86 34 L95 31 Z" fill="{pal[2]}" opacity="0.7" filter="url(#softer)"/>\n'
+          f'  <path d="M98 24 L100.5 31.5 L108 34 L100.5 36.5 L98 44 L95.5 36.5 L88 34 L95.5 31.5 Z" fill="{hl}"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
         "system-file-manager": svg(defs(AMBER) + folder_bare(AMBER)),
         "l3afpad": svg(defs(CYAN) + editor_bare(CYAN)),
+        "org.flameshot.Flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
+        "flameshot": svg(defs(MAGENTA) + screenshot(MAGENTA)),
+        "flameshot-tray": svg(defs(MAGENTA) + screenshot(MAGENTA)),
     }
 
 
