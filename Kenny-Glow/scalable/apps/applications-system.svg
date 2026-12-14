@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#141821"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8d4f0"/><stop offset="1" stop-color="#4a6c96"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#b8d4f0"/><stop offset="1" stop-color="#4a6c96"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <path d="M20 22 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="none" stroke="#7aa0cc" stroke-width="7" opacity="0.4" filter="url(#soft)"/>
+  <path d="M20 22 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M34 25 V35" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M42 25 V35" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M50 25 V35" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M58 25 V35" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="84" cy="30" r="5" fill="#4dff9a" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="84" cy="30" r="3.6" fill="#8dffbf"/>
+  <circle cx="96" cy="30" r="5" fill="#ffb347" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="96" cy="30" r="3.6" fill="#ffd166"/>
+  <path d="M20 56 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="none" stroke="#7aa0cc" stroke-width="7" opacity="0.4" filter="url(#soft)"/>
+  <path d="M20 56 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M34 59 V69" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M42 59 V69" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M50 59 V69" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M58 59 V69" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="84" cy="64" r="5" fill="#3fd8ff" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="84" cy="64" r="3.6" fill="#5ef2ff"/>
+  <circle cx="96" cy="64" r="5" fill="#4dff9a" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="96" cy="64" r="3.6" fill="#8dffbf"/>
+  <path d="M20 90 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="none" stroke="#7aa0cc" stroke-width="7" opacity="0.4" filter="url(#soft)"/>
+  <path d="M20 90 a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>
+  <path d="M34 93 V103" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M42 93 V103" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M50 93 V103" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M58 93 V103" stroke="#e2eefa" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="84" cy="98" r="5" fill="#ffb347" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="84" cy="98" r="3.6" fill="#ffd166"/>
+  <circle cx="96" cy="98" r="5" fill="#3fd8ff" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="96" cy="98" r="3.6" fill="#5ef2ff"/>
+</svg>

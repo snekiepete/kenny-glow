@@ -9,6 +9,8 @@
   applications-office        glass document (silver) with text lines and a magenta/amber/green
                              bar chart
   applications-multimedia    glass headphones (violet) around a glowing play button (amber)
+  applications-system        stack of three steel-blue glass system units with green, amber
+                             and cyan status lights
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -197,6 +199,28 @@ def multimedia(pal):
     return s
 
 
+STEEL = ("#b8d4f0", "#4a6c96", "#7aa0cc", "#e2eefa")
+
+
+def system(pal):
+    """Stack of three glass system units with glowing status lights."""
+    s = ""
+    lights = ((GREEN, AMBER), (CYAN, GREEN), (AMBER, CYAN))
+    for i, y in enumerate((16, 50, 84)):
+        unit = f"M20 {y + 6} a6 6 0 0 1 6 -6 h76 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6 z"
+        s += (f'  <path d="{unit}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.4" filter="url(#soft)"/>\n'
+              f'  <path d="{unit}" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>\n')
+        cy = y + 14
+        # vents
+        for x in (34, 42, 50, 58):
+            s += f'  <path d="M{x} {cy - 5} V{cy + 5}" stroke="{pal[3]}" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>\n'
+        # status lights
+        for x, lp in zip((84, 96), lights[i]):
+            s += (f'  <circle cx="{x}" cy="{cy}" r="5" fill="{lp[2]}" opacity="0.7" filter="url(#softer)"/>\n'
+                  f'  <circle cx="{x}" cy="{cy}" r="3.6" fill="{lp[0]}"/>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
@@ -204,6 +228,7 @@ def build():
         "applications-internet": svg(defs(CYAN) + internet(CYAN)),
         "applications-office": svg(defs(SILVER) + office(SILVER)),
         "applications-multimedia": svg(defs(VIOLET) + multimedia(VIOLET)),
+        "applications-system": svg(defs(STEEL) + system(STEEL)),
     }
 
 
