@@ -5,6 +5,7 @@
                              and scissors (magenta)
   applications-graphics      glass artist's palette with glowing paint wells (cyan,
                              magenta, amber, green) and a violet brush
+  applications-internet      glossy 3D blue globe with ice-blue North and South America
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -90,10 +91,72 @@ def graphics(pal):
     return s
 
 
+def smooth(points, closed=True):
+    """Catmull-Rom spline through points -> SVG path (cubic Beziers)."""
+    pts = list(points)
+    n = len(pts)
+    d = f"M{pts[0][0]} {pts[0][1]} "
+    rng = range(n) if closed else range(n - 1)
+    for i in rng:
+        p0 = pts[(i - 1) % n] if closed or i > 0 else pts[i]
+        p1, p2 = pts[i], pts[(i + 1) % n]
+        p3 = pts[(i + 2) % n] if closed or i + 2 < n else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f"C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]} {p2[1]} "
+    return d + ("Z" if closed else "")
+
+
+NORTH_AMERICA = [(30, 38), (40, 30), (52, 25), (62, 24), (66, 30), (70, 35), (74, 30), (78, 27), (82, 35), (76, 40),
+                 (72, 47), (70, 54), (66, 52), (61, 55), (59, 61), (62, 67), (57, 66),
+                 (52, 59), (46, 52), (41, 46), (35, 44)]
+GREENLAND = [(84, 20), (92, 19), (95, 25), (89, 31), (84, 27)]
+SOUTH_AMERICA = [(62, 69), (70, 68), (78, 73), (86, 80), (84, 88), (76, 96), (70, 104),
+                 (65, 112), (62, 104), (61, 92), (57, 80)]
+
+
+def internet(pal):
+    """Glossy 3D globe: shaded blue sphere, ice-blue Americas, specular shine."""
+    s = ('  <defs>\n'
+         '    <radialGradient id="sea" cx="0.42" cy="0.38" r="0.68">'
+         '<stop offset="0" stop-color="#4fc3ff"/><stop offset="0.45" stop-color="#1a6fe0"/>'
+         '<stop offset="0.85" stop-color="#0b2f86"/><stop offset="1" stop-color="#06184d"/></radialGradient>\n'
+         '    <radialGradient id="landg" cx="0.4" cy="0.35" r="0.75">'
+         '<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#bfe6ff"/>'
+         '<stop offset="1" stop-color="#6fb6f0"/></radialGradient>\n'
+         '    <radialGradient id="shade" cx="0.38" cy="0.34" r="0.72">'
+         '<stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>\n'
+         '    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">'
+         '<stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>\n'
+         '    <clipPath id="globe"><circle cx="64" cy="64" r="50"/></clipPath>\n'
+         '  </defs>\n')
+    # outer glow + sea
+    s += (f'  <circle cx="64" cy="64" r="52" fill="none" stroke="{pal[2]}" stroke-width="8" opacity="0.5" filter="url(#soft)"/>\n'
+          '  <circle cx="64" cy="64" r="50" fill="url(#sea)"/>\n'
+          '  <g clip-path="url(#globe)">\n')
+    # faint grid
+    g = 'stroke="#9fd8ff" stroke-width="1.4" fill="none" opacity="0.22"'
+    s += (f'    <path d="M14 64 H114 M20 42 Q64 34 108 42 M20 86 Q64 94 108 86" {g}/>\n'
+          f'    <ellipse cx="64" cy="64" rx="22" ry="50" {g}/>\n'
+          f'    <ellipse cx="64" cy="64" rx="40" ry="50" {g}/>\n')
+    for shape in (NORTH_AMERICA, GREENLAND, SOUTH_AMERICA):
+        d = smooth(shape)
+        s += (f'    <path d="{d}" fill="#9fdcff" opacity="0.55" filter="url(#softer)"/>\n'
+              f'    <path d="{d}" fill="url(#landg)" stroke="#e6f6ff" stroke-width="1.2" stroke-linejoin="round"/>\n')
+    # shading toward the edge, then shine and rim light
+    s += ('    <circle cx="64" cy="64" r="50" fill="url(#shade)"/>\n'
+          '  </g>\n'
+          '  <ellipse cx="54" cy="36" rx="30" ry="17" fill="url(#shine)" transform="rotate(-20 54 36)"/>\n'
+          f'  <path d="M108 76 A46 46 0 0 1 76 108" fill="none" stroke="{pal[3]}" stroke-width="3" stroke-linecap="round" opacity="0.4"/>\n'
+          f'  <circle cx="64" cy="64" r="50" fill="none" stroke="url(#rim)" stroke-width="2.5" opacity="0.9"/>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
         "applications-graphics": svg(defs(TEAL) + graphics(TEAL)),
+        "applications-internet": svg(defs(CYAN) + internet(CYAN)),
     }
 
 
