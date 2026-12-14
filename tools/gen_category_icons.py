@@ -8,6 +8,7 @@
   applications-internet      glossy 3D blue globe with ice-blue North and South America
   applications-office        glass document (silver) with text lines and a magenta/amber/green
                              bar chart
+  applications-multimedia    glass headphones (violet) around a glowing play button (amber)
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -176,12 +177,33 @@ def office(pal):
     return s
 
 
+def multimedia(pal):
+    """Glass headphones (violet) around a glowing play button (amber)."""
+    s = '  <defs>\n' + grad("gA", AMBER) + '  </defs>\n'
+    band = "M22 74 V62 a42 42 0 0 1 84 0 V74"
+    s += (f'  <path d="{band}" fill="none" stroke="{pal[2]}" stroke-width="12" opacity="0.4" filter="url(#soft)"/>\n'
+          f'  <path d="{band}" fill="none" stroke="url(#rim)" stroke-width="7" stroke-linecap="round"/>\n'
+          f'  <path d="M30 56 a34 34 0 0 1 20 -26" fill="none" stroke="{pal[3]}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>\n')
+    for x in (12, 92):
+        cup = f"M{x + 6} 70 h12 a6 6 0 0 1 6 6 v26 a6 6 0 0 1 -6 6 h-12 a6 6 0 0 1 -6 -6 v-26 a6 6 0 0 1 6 -6 z"
+        s += (f'  <path d="{cup}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+              f'  <path d="{cup}" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>\n'
+              f'  <path d="M{x + 12} 78 V100" stroke="{pal[3]}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>\n')
+    # play button
+    s += (f'  <circle cx="64" cy="84" r="20" fill="#141821" stroke="{AMBER[2]}" stroke-width="7" opacity="0.5" filter="url(#softer)"/>\n'
+          f'  <circle cx="64" cy="84" r="20" fill="url(#body)" stroke="url(#gA)" stroke-width="4"/>\n'
+          f'  <path d="M58 73 L76 84 L58 95 Z" fill="{AMBER[2]}" opacity="0.6" filter="url(#softer)"/>\n'
+          f'  <path d="M58 73 L76 84 L58 95 Z" fill="url(#gA)" stroke="{AMBER[3]}" stroke-width="1.5" stroke-linejoin="round"/>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
         "applications-graphics": svg(defs(TEAL) + graphics(TEAL)),
         "applications-internet": svg(defs(CYAN) + internet(CYAN)),
         "applications-office": svg(defs(SILVER) + office(SILVER)),
+        "applications-multimedia": svg(defs(VIOLET) + multimedia(VIOLET)),
     }
 
 
