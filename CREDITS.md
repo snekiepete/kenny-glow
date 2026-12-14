@@ -16,3 +16,7 @@ any later version. See `LICENSE`.
 Firefox and the Firefox logo are trademarks of the Mozilla Foundation in the U.S. and other
 countries. This icon is a third-party restyling of that logo; the GPL above covers the artist's
 copyright only and grants no trademark rights. Kenny Glow is not affiliated with or endorsed by Mozilla.
+
+## Arch-Update tray icons
+
+`Kenny-Glow/scalable/apps/arch-update*.svg` are the icons from [Arch-Update](https://github.com/Antiz96/arch-update) by Robin Candau (Antiz96), licensed GPL-3.0, unchanged except shrunk to 80% with a margin by `tools/arch-update-icon-padding` so they match the theme. The Arch Linux logo is a trademark of Arch Linux.

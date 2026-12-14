@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Give Arch-Update's tray icons a margin so they match the other tray icons.
+
+Writes padded copies (original artwork, shrunk to SCALE and centred) to
+~/.local/share/icons/hicolor/scalable/apps/, which take priority over the
+system copies. Re-run after Arch-Update updates its icons.
+Usage: arch-update-icon-padding [SCALE]   (default 0.8)
+"""
+import glob
+import os
+import re
+import sys
+
+SRC = "/usr/share/icons/hicolor/scalable/apps"
+DST = os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps")
+SCALE = float(sys.argv[1]) if len(sys.argv) > 1 else 0.8
+
+
+def num(v):
+    m = re.match(r"\s*([0-9.]+)", v or "")
+    return float(m.group(1)) if m else None
+
+
+def pad(text):
+    text = re.sub(r"<\?xml[^>]*\?>", "", text)
+    text = re.sub(r"<!DOCTYPE[^>]*>", "", text, flags=re.S)
+    m = re.search(r"<svg\b[^>]*>", text)
+    tag = m.group(0)
+    vb = re.search(r'viewBox="([^"]+)"', tag)
+    w = num((re.search(r'\swidth="([^"]+)"', tag) or [None, None])[1])
+    h = num((re.search(r'\sheight="([^"]+)"', tag) or [None, None])[1])
+    if vb:
+        _, _, vw, vh = [float(x) for x in re.split(r"[\s,]+", vb.group(1).strip())]
+    else:
+        vw, vh = w or 128, h or 128
+    new = re.sub(r'\s(width|height|x|y)="[^"]*"', "", tag)
+    if not vb:
+        new = new.replace("<svg", f'<svg viewBox="0 0 {vw:g} {vh:g}"', 1)
+    off = (1 - SCALE) / 2 * 100
+    new = new.replace("<svg", f'<svg x="{off:g}%" y="{off:g}%" width="{SCALE * 100:g}%" height="{SCALE * 100:g}%"', 1)
+    inner = text[:m.start()] + new + text[m.end():]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{vw:g}" height="{vh:g}" viewBox="0 0 {vw:g} {vh:g}">\n{inner.strip()}\n</svg>\n')
+
+
+def main():
+    src = sys.argv[2] if len(sys.argv) > 2 else SRC
+    dst = sys.argv[3] if len(sys.argv) > 3 else DST
+    os.makedirs(dst, exist_ok=True)
+    files = sorted(glob.glob(os.path.join(src, "arch-update*.svg")))
+    for f in files:
+        with open(f, encoding="utf-8") as fh:
+            out = pad(fh.read())
+        with open(os.path.join(dst, os.path.basename(f)), "w", encoding="utf-8") as fh:
+            fh.write(out)
+    print(f"padded {len(files)} icons to {int(SCALE * 100)}% in {dst}")
+
+
+if __name__ == "__main__":
+    main()
