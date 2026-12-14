@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#141821"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9a6ff"/><stop offset="1" stop-color="#7c4dff"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#c9a6ff"/><stop offset="1" stop-color="#7c4dff"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <defs>
+    <linearGradient id="fC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ef2ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+    <linearGradient id="fM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ad8"/><stop offset="1" stop-color="#c03cff"/></linearGradient>
+    <linearGradient id="fA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient>
+  </defs>
+  <path d="M24 14 h80 a10 10 0 0 1 10 10 v80 a10 10 0 0 1 -10 10 h-80 a10 10 0 0 1 -10 -10 v-80 a10 10 0 0 1 10 -10 z" fill="none" stroke="#9b6bff" stroke-width="7" opacity="0.45" filter="url(#soft)"/>
+  <path d="M24 14 h80 a10 10 0 0 1 10 10 v80 a10 10 0 0 1 -10 10 h-80 a10 10 0 0 1 -10 -10 v-80 a10 10 0 0 1 10 -10 z" fill="url(#body)" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 28 V100" stroke="#0d1017" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 74.8 V100" stroke="#3fd8ff" stroke-width="8" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>
+  <path d="M40 74.8 V100" stroke="#3fd8ff" stroke-width="5" stroke-linecap="round"/>
+  <rect x="30" y="68.8" width="20" height="12" rx="4" fill="#141821" stroke="#c4f9ff" stroke-width="3"/>
+  <path d="M35 74.8 H45" stroke="#c4f9ff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M64 28 V100" stroke="#0d1017" stroke-width="8" stroke-linecap="round"/>
+  <path d="M64 46.0 V100" stroke="#f05cff" stroke-width="8" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>
+  <path d="M64 46.0 V100" stroke="#f05cff" stroke-width="5" stroke-linecap="round"/>
+  <rect x="54" y="40.0" width="20" height="12" rx="4" fill="#141821" stroke="#ffe0f7" stroke-width="3"/>
+  <path d="M59 46.0 H69" stroke="#ffe0f7" stroke-width="2" stroke-linecap="round"/>
+  <path d="M88 28 V100" stroke="#0d1017" stroke-width="8" stroke-linecap="round"/>
+  <path d="M88 60.4 V100" stroke="#ffb347" stroke-width="8" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>
+  <path d="M88 60.4 V100" stroke="#ffb347" stroke-width="5" stroke-linecap="round"/>
+  <rect x="78" y="54.4" width="20" height="12" rx="4" fill="#141821" stroke="#ffe7a8" stroke-width="3"/>
+  <path d="M83 60.4 H93" stroke="#ffe7a8" stroke-width="2" stroke-linecap="round"/>
+</svg>

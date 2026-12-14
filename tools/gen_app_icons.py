@@ -13,6 +13,9 @@
   kenny-office-suite, onlyoffice-desktopeditors
                        - office suite: three fanned glass documents (blue text, green
                          spreadsheet, orange slides); an original design, not ONLYOFFICE's logo
+  multimedia-volume-control, org.pulseaudio.pavucontrol
+                       - volume control: violet glass mixing desk with cyan, magenta and
+                         amber faders
   kenny-pi-screen-1, kenny-pi-screen-2
                        - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
@@ -243,6 +246,29 @@ def office_suite():
     return s + doc(-18, "rO", SUITE_ORANGE, slides) + doc(18, "rG", GREEN, sheet) + doc(0, "rB", SUITE_BLUE, text)
 
 
+MIXER_VIOLET = ("#c9a6ff", "#7c4dff", "#9b6bff", "#efe4ff")
+
+
+def mixer():
+    """Volume control (pavucontrol): glass mixing desk with three glowing faders."""
+    def g(gid, pal):
+        return (f'    <linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">'
+                f'<stop offset="0" stop-color="{pal[0]}"/><stop offset="1" stop-color="{pal[1]}"/></linearGradient>\n')
+    faders = ((40, 0.35, CYAN, "fC"), (64, 0.75, MAGENTA, "fM"), (88, 0.55, AMBER, "fA"))
+    s = '  <defs>\n' + "".join(g(gid, pal) for _, _, pal, gid in faders) + '  </defs>\n'
+    panel = "M24 14 h80 a10 10 0 0 1 10 10 v80 a10 10 0 0 1 -10 10 h-80 a10 10 0 0 1 -10 -10 v-80 a10 10 0 0 1 10 -10 z"
+    s += glass(panel, MIXER_VIOLET)
+    top, bot = 28, 100
+    for x, level, pal, gid in faders:
+        y = bot - (bot - top) * level
+        s += (f'  <path d="M{x} {top} V{bot}" stroke="#0d1017" stroke-width="8" stroke-linecap="round"/>\n'
+              f'  <path d="M{x} {y:.1f} V{bot}" stroke="{pal[2]}" stroke-width="8" stroke-linecap="round" opacity="0.55" filter="url(#softer)"/>\n'
+              f'  <path d="M{x} {y:.1f} V{bot}" stroke="{pal[2]}" stroke-width="5" stroke-linecap="round"/>\n'
+              f'  <rect x="{x - 10}" y="{y - 6:.1f}" width="20" height="12" rx="4" fill="#141821" stroke="{pal[3]}" stroke-width="3"/>\n'
+              f'  <path d="M{x - 5} {y:.1f} H{x + 5}" stroke="{pal[3]}" stroke-width="2" stroke-linecap="round"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -256,6 +282,8 @@ def build():
         "org.remmina.Remmina-status": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "kenny-office-suite": svg(defs(SUITE_BLUE) + office_suite()),
+        "multimedia-volume-control": svg(defs(MIXER_VIOLET) + mixer()),
+        "org.pulseaudio.pavucontrol": svg(defs(MIXER_VIOLET) + mixer()),
         "onlyoffice-desktopeditors": svg(defs(SUITE_BLUE) + office_suite()),
         "kenny-pi-screen-1": svg(defs(REMMINA_GREEN) + pi_screen(1, REMMINA_GREEN, REMMINA_BLUE)),
         "kenny-pi-screen-2": svg(defs(REMMINA_GREEN) + pi_screen(2, REMMINA_GREEN, REMMINA_BLUE)),
