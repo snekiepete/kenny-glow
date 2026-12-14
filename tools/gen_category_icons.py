@@ -11,6 +11,7 @@
   applications-multimedia    glass headphones (violet) around a glowing play button (amber)
   applications-system        stack of three steel-blue glass system units with green, amber
                              and cyan status lights
+  preferences-system         System Preferences: three glass toggles (cyan on, off, magenta on)
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -221,6 +222,27 @@ def system(pal):
     return s
 
 
+def preferences():
+    """Three glass toggle switches: on (cyan), off, on (magenta)."""
+    s = ""
+    h, r = 26, 13
+    rows = ((20, CYAN, True), (51, None, False), (82, MAGENTA, True))
+    for y, pal, on in rows:
+        cy = y + r
+        pill = f"M32 {y} h64 a{r} {r} 0 0 1 0 {h} h-64 a{r} {r} 0 0 1 0 -{h} z"
+        if on:
+            s += (f'  <path d="{pill}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.5" filter="url(#soft)"/>\n'
+                  f'  <path d="{pill}" fill="{pal[1]}" fill-opacity="0.35" stroke="{pal[2]}" stroke-width="3.5"/>\n'
+                  f'  <circle cx="96" cy="{cy}" r="9" fill="{pal[2]}" opacity="0.6" filter="url(#softer)"/>\n'
+                  f'  <circle cx="96" cy="{cy}" r="8.5" fill="{pal[3]}" stroke="{pal[2]}" stroke-width="2"/>\n'
+                  f'  <path d="M40 {cy} H54" stroke="{pal[3]}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>\n')
+        else:
+            s += (f'  <path d="{pill}" fill="#141821" stroke="#59627a" stroke-width="3.5"/>\n'
+                  f'  <circle cx="32" cy="{cy}" r="8.5" fill="#2a3040" stroke="#7a849b" stroke-width="2"/>\n'
+                  f'  <circle cx="86" cy="{cy}" r="4.5" fill="none" stroke="#59627a" stroke-width="2.5"/>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
@@ -229,6 +251,7 @@ def build():
         "applications-office": svg(defs(SILVER) + office(SILVER)),
         "applications-multimedia": svg(defs(VIOLET) + multimedia(VIOLET)),
         "applications-system": svg(defs(STEEL) + system(STEEL)),
+        "preferences-system": svg(defs(CYAN) + preferences()),
     }
 
 
