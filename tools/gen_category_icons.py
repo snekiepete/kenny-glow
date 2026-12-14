@@ -3,6 +3,8 @@
 
   applications-accessories   glass desk cup holding a pencil (amber), ruler (cyan)
                              and scissors (magenta)
+  applications-graphics      glass artist's palette with glowing paint wells (cyan,
+                             magenta, amber, green) and a violet brush
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -59,9 +61,39 @@ def accessories(cup):
     return s
 
 
+GREEN = ("#8dffbf", "#1fbf6a", "#4dff9a", "#d6ffe6")
+VIOLET = ("#c9a6ff", "#7c4dff", "#9b6bff", "#efe4ff")
+
+
+def graphics(pal):
+    s = '  <defs>\n' + grad("gA", AMBER) + grad("gC", CYAN) + grad("gM", MAGENTA) + grad("gG", GREEN) + '  </defs>\n'
+    # palette: rounded blob with a thumb hole
+    blob = ("M64 14 C96 14 118 34 118 60 C118 78 106 84 94 82 C84 80 78 84 80 94 "
+            "C82 106 74 116 60 116 C32 116 10 92 10 64 C10 36 34 14 64 14 Z")
+    s += (f'  <path d="{blob}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+          f'  <path d="{blob}" fill="url(#body)" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>\n'
+          f'  <ellipse cx="44" cy="88" rx="9" ry="8" fill="#0d1017" stroke="url(#rim)" stroke-width="3"/>\n')
+    # paint wells
+    for (cx, cy, g, p) in ((40, 44, "gC", CYAN), (64, 32, "gM", MAGENTA), (90, 42, "gA", AMBER), (28, 66, "gG", GREEN)):
+        s += (f'  <circle cx="{cx}" cy="{cy}" r="9" fill="{p[2]}" opacity="0.6" filter="url(#softer)"/>\n'
+              f'  <circle cx="{cx}" cy="{cy}" r="8" fill="url(#{g})"/>\n'
+              f'  <circle cx="{cx - 2.5}" cy="{cy - 2.5}" r="2.2" fill="#ffffff" opacity="0.55"/>\n')
+    # brush across the palette: handle (violet) + ferrule + tip dipped in cyan
+    s += ('  <g transform="translate(14 10) rotate(-40 76 82)">\n'
+          f'    <rect x="70" y="58" width="12" height="62" rx="6" fill="none" stroke="{VIOLET[2]}" stroke-width="7" opacity="0.45" filter="url(#softer)"/>\n'
+          f'    <rect x="70" y="58" width="12" height="62" rx="6" fill="#141821" stroke="{VIOLET[1]}" stroke-width="3.5"/>\n'
+          f'    <line x1="76" y1="66" x2="76" y2="112" stroke="{VIOLET[3]}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>\n'
+          f'    <rect x="69" y="46" width="14" height="13" rx="2" fill="#141821" stroke="#c9d1e0" stroke-width="3"/>\n'
+          f'    <path d="M69 46 C69 34 73 26 76 18 C79 26 83 34 83 46 Z" fill="{CYAN[2]}" opacity="0.6" filter="url(#softer)"/>\n'
+          f'    <path d="M69 46 C69 34 73 26 76 18 C79 26 83 34 83 46 Z" fill="url(#gC)" stroke="#141821" stroke-width="2"/>\n'
+          '  </g>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
+        "applications-graphics": svg(defs(TEAL) + graphics(TEAL)),
     }
 
 
