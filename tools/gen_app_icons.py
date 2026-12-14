@@ -21,6 +21,9 @@
   org.xfce.taskmanager, xfce4-taskmanager, lxtask, utilities-system-monitor
                        - task manager: steel glass panel with a glowing green CPU graph and
                          cyan/magenta memory and swap meters
+  preferences-system-network, nm-connection-editor
+                       - advanced network configuration: cyan glass router with two
+                         antennas, status lights and signal waves
   kenny-pi-screen-1, kenny-pi-screen-2
                        - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
@@ -338,6 +341,40 @@ def task_manager():
     return s
 
 
+def network_settings():
+    """Advanced network configuration (nm-connection-editor): cyan glass router
+    with two antennas, status lights and signal waves."""
+    import math
+    s = ""
+    # antennas
+    for x, tilt in ((34, -10), (94, 10)):
+        s += (f'  <g transform="rotate({tilt} {x} 72)">\n'
+              f'    <path d="M{x} 72 V26" stroke="{CYAN[2]}" stroke-width="10" stroke-linecap="round" opacity="0.4" filter="url(#softer)"/>\n'
+              f'    <path d="M{x} 72 V26" stroke="{CYAN[1]}" stroke-width="6" stroke-linecap="round"/>\n'
+              f'    <path d="M{x - 1} 66 V30" stroke="{CYAN[3]}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>\n'
+              '  </g>\n')
+    # signal waves between the antennas
+    for r, op in ((12, 1.0), (22, 0.8)):
+        a0, a1 = -140, -40
+        x0, y0 = 64 + r * math.cos(math.radians(a0)), 58 + r * math.sin(math.radians(a0))
+        x1, y1 = 64 + r * math.cos(math.radians(a1)), 58 + r * math.sin(math.radians(a1))
+        d = f"M{x0:.1f} {y0:.1f} A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}"
+        s += (f'  <path d="{d}" fill="none" stroke="{CYAN[2]}" stroke-width="8" stroke-linecap="round" opacity="{0.5 * op}" filter="url(#softer)"/>\n'
+              f'  <path d="{d}" fill="none" stroke="url(#lit)" stroke-width="4.5" stroke-linecap="round" opacity="{op}"/>\n')
+    s += f'  <circle cx="64" cy="58" r="3.5" fill="{CYAN[3]}"/>\n'
+    # router body
+    body = "M18 80 a10 10 0 0 1 10 -10 h72 a10 10 0 0 1 10 10 v16 a10 10 0 0 1 -10 10 h-72 a10 10 0 0 1 -10 -10 z"
+    s += glass(body, CYAN)
+    # status lights
+    for x, pal in ((34, GREEN), (48, GREEN), (62, CYAN), (76, AMBER)):
+        s += (f'  <circle cx="{x}" cy="88" r="4.8" fill="{pal[2]}" opacity="0.7" filter="url(#softer)"/>\n'
+              f'  <circle cx="{x}" cy="88" r="3.4" fill="{pal[0]}"/>\n')
+    s += f'  <path d="M88 88 H98" stroke="{CYAN[3]}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>\n'
+    # feet
+    s += f'  <path d="M30 110 H40 M88 110 H98" stroke="{CYAN[1]}" stroke-width="4" stroke-linecap="round"/>\n'
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -353,6 +390,8 @@ def build():
         "kenny-office-suite": svg(defs(SUITE_BLUE) + office_suite()),
         "multimedia-volume-control": svg(defs(MIXER_VIOLET) + mixer()),
         "gparted": svg(defs(STEEL) + partition_editor()),
+        "preferences-system-network": svg(defs(CYAN) + network_settings()),
+        "nm-connection-editor": svg(defs(CYAN) + network_settings()),
         "org.xfce.taskmanager": svg(defs(STEEL) + task_manager()),
         "xfce4-taskmanager": svg(defs(STEEL) + task_manager()),
         "lxtask": svg(defs(STEEL) + task_manager()),
