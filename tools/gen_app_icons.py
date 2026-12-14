@@ -10,6 +10,9 @@
   org.remmina.Remmina, org.remmina.Remmina-status, remmina
                        - remote desktop in Remmina's blue and green (blue screen showing a
                          remote window, green link from a small far-away screen)
+  kenny-office-suite, onlyoffice-desktopeditors
+                       - office suite: three fanned glass documents (blue text, green
+                         spreadsheet, orange slides); an original design, not ONLYOFFICE's logo
   kenny-pi-screen-1, kenny-pi-screen-2
                        - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
@@ -211,6 +214,35 @@ def pi_screen(n, pal, pal2):
     return s
 
 
+SUITE_BLUE = ("#9cc8ff", "#2f7bf0", "#4f95ff", "#dcebff")
+SUITE_ORANGE = ("#ffc58a", "#ff7a2f", "#ff9a4d", "#ffe6d0")
+
+
+def office_suite():
+    """Office suite (for ONLYOFFICE and similar): three fanned glass documents -
+    slides (orange), spreadsheet (green) and text (blue, in front)."""
+    def g(gid, pal):
+        return (f'    <linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1">'
+                f'<stop offset="0" stop-color="{pal[0]}"/><stop offset="1" stop-color="{pal[1]}"/></linearGradient>\n')
+    s = '  <defs>\n' + g("rO", SUITE_ORANGE) + g("rG", GREEN) + g("rB", SUITE_BLUE) + '  </defs>\n'
+    page = "M42 22 h44 a7 7 0 0 1 7 7 v70 a7 7 0 0 1 -7 7 h-44 a7 7 0 0 1 -7 -7 v-70 a7 7 0 0 1 7 -7 z"
+
+    def doc(rot, gid, pal, content):
+        return (f'  <g transform="rotate({rot} 64 104)">\n'
+                f'    <path d="{page}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+                f'    <path d="{page}" fill="url(#body)" stroke="url(#{gid})" stroke-width="4"/>\n'
+                f'{content}  </g>\n')
+
+    slides = (f'    <rect x="44" y="34" width="40" height="26" rx="3" fill="none" stroke="{SUITE_ORANGE[3]}" stroke-width="3"/>\n'
+              f'    <path d="M48 56 L58 46 L66 52 L72 44 L80 56" fill="none" stroke="{SUITE_ORANGE[2]}" stroke-width="3" stroke-linejoin="round"/>\n')
+    sheet = "".join(f'    <path d="M44 {y} H84" stroke="{GREEN[3]}" stroke-width="2.5" opacity="0.7"/>\n' for y in (36, 48, 60, 72))
+    sheet += "".join(f'    <path d="M{x} 36 V72" stroke="{GREEN[3]}" stroke-width="2.5" opacity="0.7"/>\n' for x in (57, 70))
+    text = (f'    <path d="M44 36 H72" stroke="{SUITE_BLUE[3]}" stroke-width="5" stroke-linecap="round"/>\n'
+            + "".join(f'    <path d="M44 {y} H{44 + w}" stroke="{SUITE_BLUE[3]}" stroke-width="3" stroke-linecap="round" opacity="0.6"/>\n'
+                      for y, w in ((50, 40), (60, 36), (70, 40), (80, 30), (90, 38))))
+    return s + doc(-18, "rO", SUITE_ORANGE, slides) + doc(18, "rG", GREEN, sheet) + doc(0, "rB", SUITE_BLUE, text)
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -223,6 +255,8 @@ def build():
         "org.remmina.Remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "org.remmina.Remmina-status": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
+        "kenny-office-suite": svg(defs(SUITE_BLUE) + office_suite()),
+        "onlyoffice-desktopeditors": svg(defs(SUITE_BLUE) + office_suite()),
         "kenny-pi-screen-1": svg(defs(REMMINA_GREEN) + pi_screen(1, REMMINA_GREEN, REMMINA_BLUE)),
         "kenny-pi-screen-2": svg(defs(REMMINA_GREEN) + pi_screen(2, REMMINA_GREEN, REMMINA_BLUE)),
     }
