@@ -18,6 +18,9 @@
                          amber faders
   gparted              - partition editor: steel glass drive (top view), platter split into
                          cyan/magenta/amber/green pie slices, spindle hub and read arm
+  org.xfce.taskmanager, xfce4-taskmanager, lxtask, utilities-system-monitor
+                       - task manager: steel glass panel with a glowing green CPU graph and
+                         cyan/magenta memory and swap meters
   kenny-pi-screen-1, kenny-pi-screen-2
                        - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
@@ -308,6 +311,33 @@ def partition_editor():
     return s
 
 
+def task_manager():
+    """Task manager / system monitor: steel glass panel with a glowing CPU graph
+    and two usage meters."""
+    s = ('  <defs>\n'
+         f'    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{GREEN[2]}" stop-opacity="0.55"/>'
+         f'<stop offset="1" stop-color="{GREEN[2]}" stop-opacity="0"/></linearGradient>\n'
+         '  </defs>\n')
+    panel = "M16 22 a10 10 0 0 1 10 -10 h76 a10 10 0 0 1 10 10 v84 a10 10 0 0 1 -10 10 h-76 a10 10 0 0 1 -10 -10 z"
+    s += glass(panel, STEEL)
+    # graph grid
+    s += "".join(f'  <path d="M26 {y} H102" stroke="{STEEL[3]}" stroke-width="1.5" opacity="0.18"/>\n' for y in (30, 46, 62))
+    # CPU line + area
+    pts = [(26, 64), (34, 58), (42, 61), (50, 44), (58, 50), (66, 30), (74, 42), (82, 36), (90, 52), (102, 40)]
+    line = "M" + " L".join(f"{x} {y}" for x, y in pts)
+    s += (f'  <path d="{line} L102 72 L26 72 Z" fill="url(#area)"/>\n'
+          f'  <path d="{line}" fill="none" stroke="{GREEN[2]}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity="0.5" filter="url(#softer)"/>\n'
+          f'  <path d="{line}" fill="none" stroke="{GREEN[0]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>\n'
+          f'  <path d="M26 72 H102" stroke="{STEEL[3]}" stroke-width="2" opacity="0.5"/>\n')
+    # memory / swap meters
+    for y, frac, pal in ((86, 0.62, CYAN), (100, 0.28, MAGENTA)):
+        w = 76 * frac
+        s += (f'  <rect x="26" y="{y - 4}" width="76" height="8" rx="4" fill="#0d1017"/>\n'
+              f'  <rect x="26" y="{y - 4}" width="{w:.1f}" height="8" rx="4" fill="{pal[2]}" opacity="0.55" filter="url(#softer)"/>\n'
+              f'  <rect x="26" y="{y - 4}" width="{w:.1f}" height="8" rx="4" fill="{pal[2]}"/>\n')
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -323,6 +353,10 @@ def build():
         "kenny-office-suite": svg(defs(SUITE_BLUE) + office_suite()),
         "multimedia-volume-control": svg(defs(MIXER_VIOLET) + mixer()),
         "gparted": svg(defs(STEEL) + partition_editor()),
+        "org.xfce.taskmanager": svg(defs(STEEL) + task_manager()),
+        "xfce4-taskmanager": svg(defs(STEEL) + task_manager()),
+        "lxtask": svg(defs(STEEL) + task_manager()),
+        "utilities-system-monitor": svg(defs(STEEL) + task_manager()),
         "org.pulseaudio.pavucontrol": svg(defs(MIXER_VIOLET) + mixer()),
         "onlyoffice-desktopeditors": svg(defs(SUITE_BLUE) + office_suite()),
         "kenny-pi-screen-1": svg(defs(REMMINA_GREEN) + pi_screen(1, REMMINA_GREEN, REMMINA_BLUE)),
