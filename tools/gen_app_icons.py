@@ -16,6 +16,8 @@
   multimedia-volume-control, org.pulseaudio.pavucontrol
                        - volume control: violet glass mixing desk with cyan, magenta and
                          amber faders
+  gparted              - partition editor: steel glass drive (top view), platter split into
+                         cyan/magenta/amber/green pie slices, spindle hub and read arm
   kenny-pi-screen-1, kenny-pi-screen-2
                        - Remmina shortcuts to the Pi screens (green glass board, blue number badge)
 
@@ -269,6 +271,43 @@ def mixer():
     return s
 
 
+STEEL = ("#b8d4f0", "#4a6c96", "#7aa0cc", "#e2eefa")
+
+
+def partition_editor():
+    """Partition editor (GParted): steel glass drive, top view, with its platter
+    split into coloured pie slices (partitions), a spindle hub and a read arm."""
+    import math
+    cx, cy, r = 60, 66, 38
+    s = ""
+    case = "M16 18 a10 10 0 0 1 10 -10 h76 a10 10 0 0 1 10 10 v92 a10 10 0 0 1 -10 10 h-76 a10 10 0 0 1 -10 -10 z"
+    s += glass(case, STEEL)
+    # platter slices
+    slices = ((0.40, CYAN), (0.28, MAGENTA), (0.20, AMBER), (0.12, GREEN))
+    a = -90.0
+    gap = 4.0
+    for frac, pal in slices:
+        a0, a1 = a + gap / 2, a + frac * 360 - gap / 2
+        x0, y0 = cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0))
+        x1, y1 = cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1))
+        large = 1 if (a1 - a0) > 180 else 0
+        d = f"M{cx} {cy} L{x0:.2f} {y0:.2f} A{r} {r} 0 {large} 1 {x1:.2f} {y1:.2f} Z"
+        s += (f'  <path d="{d}" fill="{pal[2]}" opacity="0.5" filter="url(#softer)"/>\n'
+              f'  <path d="{d}" fill="{pal[1]}" stroke="{pal[3]}" stroke-width="2" stroke-linejoin="round"/>\n')
+        a += frac * 360
+    # spindle hub
+    s += (f'  <circle cx="{cx}" cy="{cy}" r="11" fill="#141821" stroke="{STEEL[3]}" stroke-width="3"/>\n'
+          f'  <circle cx="{cx}" cy="{cy}" r="3" fill="{STEEL[3]}"/>\n')
+    # read arm from the lower-right corner
+    s += (f'  <circle cx="98" cy="104" r="7" fill="#141821" stroke="{STEEL[3]}" stroke-width="3"/>\n'
+          f'  <path d="M98 104 L80 74" stroke="{STEEL[0]}" stroke-width="5" stroke-linecap="round"/>\n'
+          f'  <circle cx="80" cy="74" r="3.5" fill="{STEEL[3]}"/>\n')
+    # screws
+    s += "".join(f'  <circle cx="{x}" cy="{y}" r="2" fill="{STEEL[3]}" opacity="0.6"/>\n'
+                 for x, y in ((24, 16), (104, 16), (24, 112)))
+    return s
+
+
 def build():
     return {
         "roxterm": svg(defs(GREEN) + tile(GREEN) + terminal(GREEN)),
@@ -283,6 +322,7 @@ def build():
         "remmina": svg(defs(REMMINA_BLUE) + remote(REMMINA_BLUE, REMMINA_GREEN)),
         "kenny-office-suite": svg(defs(SUITE_BLUE) + office_suite()),
         "multimedia-volume-control": svg(defs(MIXER_VIOLET) + mixer()),
+        "gparted": svg(defs(STEEL) + partition_editor()),
         "org.pulseaudio.pavucontrol": svg(defs(MIXER_VIOLET) + mixer()),
         "onlyoffice-desktopeditors": svg(defs(SUITE_BLUE) + office_suite()),
         "kenny-pi-screen-1": svg(defs(REMMINA_GREEN) + pi_screen(1, REMMINA_GREEN, REMMINA_BLUE)),
