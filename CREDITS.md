@@ -19,4 +19,4 @@ copyright only and grants no trademark rights. Kenny Glow is not affiliated with
 
 ## Arch-Update tray icons
 
-`Kenny-Glow/scalable/apps/arch-update*.svg` are the icons from [Arch-Update](https://github.com/Antiz96/arch-update) by Robin Candau (Antiz96), licensed GPL-3.0, unchanged except shrunk to 80% with a margin by `tools/arch-update-icon-padding` so they match the theme. The Arch Linux logo is a trademark of Arch Linux.
+`Kenny-Glow/scalable/apps/arch-update*.svg` are the icons from [Arch-Update](https://github.com/Antiz96/arch-update) by Robin Candau (Antiz96), licensed GPL-3.0-or-later, unchanged except shrunk to 80% with a margin by `tools/arch-update-icon-padding` so they match the theme. The Arch Linux logo is a trademark of Arch Linux.
