@@ -6,6 +6,8 @@
   applications-graphics      glass artist's palette with glowing paint wells (cyan,
                              magenta, amber, green) and a violet brush
   applications-internet      glossy 3D blue globe with ice-blue North and South America
+  applications-office        glass document (silver) with text lines and a magenta/amber/green
+                             bar chart
 
 Usage: gen_category_icons.py OUTDIR
 """
@@ -13,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_nm_icons import defs, svg, CYAN, AMBER, DARK  # noqa: E402
+from gen_nm_icons import defs, svg, CYAN, AMBER, GRAY, DARK  # noqa: E402
 
 TEAL = ("#7ff5e1", "#14b8a6", "#2ee6c8", "#d4fff7")
 MAGENTA = ("#ff8ad8", "#c03cff", "#f05cff", "#ffe0f7")
@@ -62,6 +64,7 @@ def accessories(cup):
     return s
 
 
+SILVER = ("#eef2f8", "#9aa3b5", "#c9d1e0", "#ffffff")
 GREEN = ("#8dffbf", "#1fbf6a", "#4dff9a", "#d6ffe6")
 VIOLET = ("#c9a6ff", "#7c4dff", "#9b6bff", "#efe4ff")
 
@@ -152,11 +155,33 @@ def internet(pal):
     return s
 
 
+def office(pal):
+    """Glass document with a folded corner, text lines and a small bar chart."""
+    s = '  <defs>\n' + grad("gA", AMBER) + grad("gM", MAGENTA) + grad("gG", GREEN) + '  </defs>\n'
+    page = "M30 10 H80 L102 32 V110 a8 8 0 0 1 -8 8 H30 a8 8 0 0 1 -8 -8 V18 a8 8 0 0 1 8 -8 Z"
+    fold = "M80 10 V26 a6 6 0 0 0 6 6 H102"
+    s += (f'  <path d="{page}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+          f'  <path d="{page}" fill="url(#body)" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>\n'
+          f'  <path d="{fold} Z" fill="url(#lit)" fill-opacity="0.35"/>\n'
+          f'  <path d="{fold}" fill="none" stroke="url(#rim)" stroke-width="3.5" stroke-linejoin="round"/>\n')
+    # title and text lines
+    s += f'  <path d="M34 30 H66" stroke="{pal[3]}" stroke-width="5" stroke-linecap="round"/>\n'
+    for y, w in ((44, 54), (54, 50), (64, 56)):
+        s += f'  <path d="M34 {y} H{34 + w}" stroke="{pal[3]}" stroke-width="3" stroke-linecap="round" opacity="0.55"/>\n'
+    # bar chart
+    s += f'  <path d="M34 106 H90" stroke="{pal[3]}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>\n'
+    for x, h, g, p in ((38, 14, "gM", MAGENTA), (54, 24, "gA", AMBER), (70, 32, "gG", GREEN)):
+        s += (f'  <rect x="{x}" y="{102 - h}" width="11" height="{h}" rx="2.5" fill="{p[2]}" opacity="0.55" filter="url(#softer)"/>\n'
+              f'  <rect x="{x}" y="{102 - h}" width="11" height="{h}" rx="2.5" fill="url(#{g})"/>\n')
+    return s
+
+
 def build():
     return {
         "applications-accessories": svg(defs(TEAL) + accessories(TEAL)),
         "applications-graphics": svg(defs(TEAL) + graphics(TEAL)),
         "applications-internet": svg(defs(CYAN) + internet(CYAN)),
+        "applications-office": svg(defs(SILVER) + office(SILVER)),
     }
 
 
