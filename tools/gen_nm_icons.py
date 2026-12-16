@@ -212,7 +212,7 @@ def slash_bare():
 
 # The Wi-Fi arcs span the whole canvas; shrink them so they sit in the tray at the
 # same visual size as the other tray icons (touchpad-tray uses ~104 of 128 px).
-WIFI_SCALE = 0.8
+WIFI_SCALE = 0.9
 
 
 def scaled(svg_text, k):
