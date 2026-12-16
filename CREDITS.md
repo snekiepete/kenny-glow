@@ -15,4 +15,4 @@ affiliated with or endorsed by Mozilla.
 
 ## Arch-Update tray icons
 
-`Kenny-Glow/scalable/apps/arch-update*.svg` are the icons from [Arch-Update](https://github.com/Antiz96/arch-update) by Robin Candau (Antiz96), licensed GPL-3.0-or-later, unchanged except shrunk to 80% with a margin by `tools/arch-update-icon-padding` so they match the theme. The Arch Linux logo is a trademark of Arch Linux.
+`Kenny-Glow/scalable/apps/arch-update*.svg` use Jeff Peterson's own glowing Arch logo artwork (`art/arch-update-logo.png`) with Kenny Glow status badges, built by `tools/gen_arch_update_icons.py`. They replace the icons from [Arch-Update](https://github.com/Antiz96/arch-update) by Robin Candau (Antiz96), whose file names they keep. The Arch Linux logo is a trademark of Arch Linux.
