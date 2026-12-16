@@ -7,6 +7,7 @@ Writes OUTDIR/*.svg plus -symbolic.svg symlinks for the names nm-applet asks for
 """
 import math
 import os
+import re
 import sys
 
 CYAN = ("#5ef2ff", "#2f7bff", "#3fd8ff", "#c4f9ff")   # rim start, rim end, glow, highlight
@@ -21,20 +22,55 @@ CX, BASE_Y = 64, 94          # wifi fan origin
 ARC_RADII = (26, 41, 56)
 
 
+def _mix(c1, c2, t):
+    """Blend two #rrggbb colours (t=0 -> c1, t=1 -> c2)."""
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
 def defs(pal, glow=True):
-    a, b, g, _ = pal
+    """Shared gradients and filters. Glossy 3D style: a deep glass body tinted with the
+    icon's colour, metallic rims with a bright edge, and a soft drop shadow."""
+    a, b, g, h = pal
     s = f'''  <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="{DARK}"/>
-    </linearGradient>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="{_mix("#3a4356", g, 0.22)}"/>
+      <stop offset="0.55" stop-color="{_mix("#1f2533", b, 0.12)}"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/>
+      <stop offset="0" stop-color="{_mix(a, "#ffffff", 0.7)}"/>
+      <stop offset="0.18" stop-color="{a}"/>
+      <stop offset="0.4" stop-color="{_mix(b, "#000000", 0.25)}"/>
+      <stop offset="0.55" stop-color="{_mix(a, "#ffffff", 0.45)}"/>
+      <stop offset="0.75" stop-color="{b}"/>
+      <stop offset="1" stop-color="{_mix(b, "#000000", 0.4)}"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="{g}" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="{g}" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="{g}" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
-      <stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/>
+      <stop offset="0" stop-color="{_mix(a, "#ffffff", 0.35)}"/>
+      <stop offset="0.35" stop-color="{a}"/>
+      <stop offset="1" stop-color="{b}"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
 '''
     return s
@@ -45,12 +81,45 @@ def tile(pal, glow=True):
     s = ""
     if glow:
         s += f'  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="{g}" stroke-width="6" opacity="0.45" filter="url(#soft)"/>\n'
-    s += '  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#body)" stroke="url(#rim)" stroke-width="4"/>\n'
+    r = '<rect x="14" y="14" width="100" height="100" rx="22"'
+    s += (f'  {r} fill="#000000" opacity="0.45" filter="url(#drop)" transform="translate(0 4)"/>\n'
+          f'  {r} fill="url(#body)"/>\n'
+          f'  {r} fill="url(#underglow)"/>\n'
+          f'  {r} fill="url(#glosssoft)"/>\n'
+          f'  {r} fill="none" stroke="#05070b" stroke-width="6.5" opacity="0.7"/>\n'
+          f'  {r} fill="none" stroke="url(#rim)" stroke-width="4"/>\n'
+          f'  {r} fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>\n')
     return s
 
 
+_ELEM = re.compile(r'^(\s*)<(path|circle|ellipse|rect|line|polyline|polygon)\b(.*?)/>\s*$')
+
+
+def _highlights(body):
+    """Glossy 3D style for glowing parts: a bright core on strokes drawn with the 'lit'
+    gradient (like a lit tube), and a specular gloss on shapes filled with it."""
+    out = []
+    for ln in body.split("\n"):
+        out.append(ln)
+        m = _ELEM.match(ln)
+        if not m or "filter=" in ln:
+            continue
+        indent, tag, attrs = m.groups()
+        if 'stroke="url(#lit)"' in attrs:
+            w = re.search(r'stroke-width="([0-9.]+)"', attrs)
+            w = float(w.group(1)) if w else 4.0
+            a = re.sub(r'\s(opacity|stroke-opacity|fill|stroke-width|stroke-dasharray)="[^"]*"', "", attrs)
+            a = a.replace('stroke="url(#lit)"', f'stroke="#ffffff" stroke-opacity="0.6" stroke-width="{max(0.8, w * 0.3):.1f}" fill="none"')
+            out.append(f"{indent}<{tag}{a}/>")
+        elif 'fill="url(#lit)"' in attrs:
+            a = re.sub(r'\s(opacity|fill-opacity|stroke|stroke-width|stroke-linejoin|stroke-linecap)="[^"]*"', "", attrs)
+            a = a.replace('fill="url(#lit)"', 'fill="url(#gloss)"')
+            out.append(f"{indent}<{tag}{a}/>")
+    return "\n".join(out)
+
+
 def svg(body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n{_highlights(body)}</svg>\n'
 
 
 def arc_path(r):
@@ -140,9 +209,23 @@ UNLIT_RIM = "#4a5366"
 UNLIT_FILL = "#1b2029"
 
 
+_GLASS_N = [0]
+
+
 def glass(path_d, pal, rim=4):
-    return (f'  <path d="{path_d}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
-            f'  <path d="{path_d}" fill="url(#body)" stroke="url(#rim)" stroke-width="{rim}" stroke-linejoin="round"/>\n')
+    """A glossy glass object: drop shadow, outer glow, tinted body, specular shine on the
+    upper part, a dark outer edge, the metallic rim, and a thin bright inner edge."""
+    _GLASS_N[0] += 1
+    cid = f"gc{_GLASS_N[0]}"
+    return (f'  <defs><clipPath id="{cid}"><path d="{path_d}"/></clipPath></defs>\n'
+            f'  <path d="{path_d}" fill="#000000" opacity="0.45" filter="url(#drop)" transform="translate(0 4)"/>\n'
+            f'  <path d="{path_d}" fill="none" stroke="{pal[2]}" stroke-width="7" opacity="0.45" filter="url(#soft)"/>\n'
+            f'  <path d="{path_d}" fill="url(#body)"/>\n'
+            f'  <path d="{path_d}" fill="url(#underglow)"/>\n'
+            f'  <path d="{path_d}" fill="url(#gloss)"/>\n'
+            f'  <path d="{path_d}" fill="none" stroke="#05070b" stroke-width="{rim + 2.5}" stroke-linejoin="round" opacity="0.7"/>\n'
+            f'  <path d="{path_d}" fill="none" stroke="url(#rim)" stroke-width="{rim}" stroke-linejoin="round"/>\n'
+            f'  <path d="{path_d}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" opacity="0.55"/>\n')
 
 
 def b_arc(r):

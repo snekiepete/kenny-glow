@@ -1,16 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#141821"/>
-    </linearGradient>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#386062"/>
+      <stop offset="0.55" stop-color="#1f353b"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6be3b0"/><stop offset="1" stop-color="#20aa73"/>
+      <stop offset="0" stop-color="#d3f7e7"/>
+      <stop offset="0.18" stop-color="#6be3b0"/>
+      <stop offset="0.4" stop-color="#188056"/>
+      <stop offset="0.55" stop-color="#aef0d4"/>
+      <stop offset="0.75" stop-color="#20aa73"/>
+      <stop offset="1" stop-color="#136645"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#33c98c" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#33c98c" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#33c98c" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
-      <stop offset="0" stop-color="#6be3b0"/><stop offset="1" stop-color="#20aa73"/>
+      <stop offset="0" stop-color="#9fedcc"/>
+      <stop offset="0.35" stop-color="#6be3b0"/>
+      <stop offset="1" stop-color="#20aa73"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
   <defs>
     <linearGradient id="rim2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc4ff"/><stop offset="1" stop-color="#4a93dd"/></linearGradient>
@@ -39,6 +65,7 @@
   <circle cx="78" cy="39" r="2.3" fill="#ccf5e3" opacity="0.85"/>
   <rect x="26" y="50" width="30" height="30" rx="4" fill="#141821" stroke="#ccf5e3" stroke-width="3"/>
   <rect x="33" y="57" width="16" height="16" rx="2" fill="url(#lit)" opacity="0.5"/>
+  <rect x="33" y="57" width="16" height="16" rx="2" fill="url(#gloss)"/>
   <path d="M31 46 V50 M31 80 V84 M22 55 H26 M56 55 H60" stroke="#ccf5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
   <path d="M38 46 V50 M38 80 V84 M22 62 H26 M56 62 H60" stroke="#ccf5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
   <path d="M45 46 V50 M45 80 V84 M22 69 H26 M56 69 H60" stroke="#ccf5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
