@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Kenny Glow Arch-Update tray icons from Jeff's glowing Arch logo (art/arch-update-logo.png).
-Usage: gen_arch_update_icons.py art/arch-update-logo.png  (writes ./out/*.svg; needs python-pillow, python-numpy)
-"""
+"""Kenny Glow Arch-Update tray icons from Jeff's glowing Arch logo. Usage: gen_arch_update_icons.py art/arch-update-logo.png (writes ./out; needs python-pillow, python-numpy)"""
 import base64, io, sys
 import numpy as np
 from PIL import Image
@@ -13,7 +11,7 @@ al = np.clip((al - 6) / (255 - 6), 0, 1)   # kill near-black noise
 rgb = np.where(al[..., None] > 0, np.clip(a / 255 / np.maximum(al[..., None], 1e-3), 0, 1), 0)
 out = np.dstack([rgb * 255, al * 255]).astype(np.uint8)
 im = Image.fromarray(out, "RGBA")
-im = im.crop(im.getbbox())
+im = im.crop(Image.fromarray((al > 0.12).astype(np.uint8) * 255).getbbox())
 w, h = im.size; s = max(w, h)
 sq = Image.new("RGBA", (s, s), (0, 0, 0, 0)); sq.paste(im, ((s - w) // 2, (s - h) // 2))
 sq = sq.resize((256, 256), Image.LANCZOS)
@@ -25,7 +23,7 @@ def mix(c1, c2, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(p, q))
 
 def badge(kind, a, b):
-    cx, cy, r = 96, 95, 23
+    cx, cy, r = 101, 101, 21
     d = f'''    <radialGradient id="bb" cx="0.38" cy="0.3" r="0.85">
       <stop offset="0" stop-color="{mix(a, "#ffffff", 0.25)}"/><stop offset="0.6" stop-color="{b}"/><stop offset="1" stop-color="{mix(b, "#000000", 0.45)}"/>
     </radialGradient>
@@ -51,7 +49,7 @@ def svg(kind=None, cols=None):
     d, g = badge(kind, *cols) if kind else ("", "")
     return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">\n'
             + (f"  <defs>\n{d}  </defs>\n" if d else "")
-            + f'  <image x="12.8" y="12.8" width="102.4" height="102.4" xlink:href="data:image/png;base64,{b64}"/>\n'
+            + f'  <image x="2" y="2" width="124" height="124" xlink:href="data:image/png;base64,{b64}"/>\n'
             + g + "</svg>\n")
 
 CYAN = ("#5ef2ff", "#2f7bff"); RED = ("#ff8a95", "#e02a3d"); AMBER = ("#ffe08a", "#f0a020")
