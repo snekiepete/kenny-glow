@@ -210,6 +210,18 @@ def slash_bare():
 '''
 
 
+# The Wi-Fi arcs span the whole canvas; shrink them so they sit in the tray at the
+# same visual size as the other tray icons (touchpad-tray uses ~104 of 128 px).
+WIFI_SCALE = 0.8
+
+
+def scaled(svg_text, k):
+    head, sep, rest = svg_text.partition(">\n")
+    body = rest.rsplit("</svg>", 1)[0]
+    return (f'{head}{sep}  <g transform="translate(64 64) scale({k}) translate(-64 -64)">\n'
+            f'{body}  </g>\n</svg>\n')
+
+
 def build():
     icons = {}
     levels = {"00": 0, "25": 1, "50": 2, "75": 3, "100": 4}
@@ -239,6 +251,9 @@ def build():
     icons["nm-vpn-standalone-lock"] = icons["nm-vpn-active-lock"]
     for f in range(1, 15):
         icons[f"nm-vpn-connecting{f:02d}"] = svg(defs(AMBER) + shield_bare(AMBER) + spinner_bare(AMBER, f - 1, 14))
+    for name in icons:
+        if name.startswith(("nm-signal-", "nm-stage0", "nm-no-connection", "nm-device-wireless", "nm-adhoc")):
+            icons[name] = scaled(icons[name], WIFI_SCALE)
     return icons
 
 
