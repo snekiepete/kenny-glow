@@ -13,6 +13,12 @@ import math
 import os
 import sys
 
+
+def _mix(c1, c2, t):
+    p = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    q = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(p, q))
+
 CYAN = ("#5ef2ff", "#2f7bff", "#3fd8ff", "#c4f9ff")
 SECOND = "#ff4d5e"  # Kenny Glow red
 ORANGE = ("#ffd166", "#ff7a3d")  # the touchpad-tray mouse: light end, deep end
@@ -39,10 +45,18 @@ def build():
         '    <filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter>\n')
 
     f["clock-face"] = svg(
-        '  <circle cx="50" cy="50" r="45" fill="url(#face)"/>\n',
-        '    <radialGradient id="face" cx="0.5" cy="0.4" r="0.6">\n'
-        '      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#0e1118"/>\n'
-        '    </radialGradient>\n')
+        '  <circle cx="50" cy="50" r="45" fill="url(#face)"/>\n'
+        '  <circle cx="50" cy="50" r="45" fill="url(#under)"/>\n',
+        '    <radialGradient id="face" cx="0.38" cy="0.28" r="0.85">\n'
+        f'      <stop offset="0" stop-color="{_mix("#3a4356", g, 0.22)}"/>\n'
+        f'      <stop offset="0.55" stop-color="{_mix("#1f2533", b, 0.12)}"/>\n'
+        '      <stop offset="1" stop-color="#0c0f16"/>\n'
+        '    </radialGradient>\n'
+        '    <linearGradient id="under" x1="0" y1="1" x2="0" y2="0">\n'
+        f'      <stop offset="0" stop-color="{g}" stop-opacity="0.45"/>\n'
+        f'      <stop offset="0.28" stop-color="{g}" stop-opacity="0.08"/>\n'
+        f'      <stop offset="0.45" stop-color="{g}" stop-opacity="0"/>\n'
+        '    </linearGradient>\n')
 
     marks = ""
     for i in range(60):  # faint minute dots
@@ -69,29 +83,42 @@ def build():
         '      <stop offset="0.82" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.45"/>\n'
         '    </radialGradient>\n')
 
-    # glass highlight across the top
+    # glossy glass: bright specular cap across the top, small sparkle
     f["clock-glass"] = svg(
-        '  <path d="M14 42 A37 37 0 0 1 86 42 Q50 30 14 42 Z" fill="url(#gl)"/>\n',
+        '  <path d="M8 46 A42 42 0 0 1 92 46 Q50 34 8 46 Z" fill="url(#gl)"/>\n'
+        '  <ellipse cx="33" cy="20" rx="7" ry="3.2" transform="rotate(-28 33 20)" fill="#ffffff" opacity="0.35"/>\n',
         '    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1">\n'
-        '      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>\n'
+        '      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>\n'
+        '      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.08"/>\n'
+        '      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>\n'
         '    </linearGradient>\n')
 
-    # glowing cyan ring
+    # glowing chrome-banded cyan ring with dark outer edge and bright inner edge
     f["clock-frame"] = svg(
         f'  <circle cx="50" cy="50" r="46" fill="none" stroke="{g}" stroke-width="4" opacity="0.55" filter="url(#fg)"/>\n'
-        '  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#rim)" stroke-width="2.6"/>\n'
+        '  <circle cx="50" cy="50" r="46" fill="none" stroke="#05070b" stroke-width="4.4" opacity="0.7"/>\n'
+        '  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#rim)" stroke-width="2.8"/>\n'
+        '  <circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.5"/>\n'
         f'  <circle cx="50" cy="50" r="43.6" fill="none" stroke="{DARK}" stroke-width="1"/>\n',
-        f'    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>\n'
+        '    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">\n'
+        f'      <stop offset="0" stop-color="{_mix(a, "#ffffff", 0.7)}"/><stop offset="0.18" stop-color="{a}"/>\n'
+        f'      <stop offset="0.4" stop-color="{_mix(b, "#000000", 0.25)}"/><stop offset="0.55" stop-color="{_mix(a, "#ffffff", 0.45)}"/>\n'
+        f'      <stop offset="0.75" stop-color="{b}"/><stop offset="1" stop-color="{_mix(b, "#000000", 0.4)}"/>\n'
+        '    </linearGradient>\n'
         '    <filter id="fg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>\n')
 
     # hands (pivot 0,0, pointing right; thickness within +-2)
     f["clock-hour-hand"] = hand_svg(
         '  <path d="M -4 0 L 20.5 0" stroke="url(#hh)" stroke-width="3.6" stroke-linecap="round"/>\n'
-        f'  <circle cx="0" cy="0" r="2" fill="{ORANGE[1]}"/>\n',
+        '  <path d="M -2.5 -0.5 L 19 -0.5" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.55"/>\n'
+        f'  <circle cx="0" cy="0" r="2" fill="{ORANGE[1]}"/>\n'
+        '  <circle cx="-0.6" cy="-0.6" r="0.7" fill="#ffffff" opacity="0.7"/>\n',
         f'    <linearGradient id="hh" x1="-4" y1="0" x2="20.5" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{ORANGE[1]}"/><stop offset="1" stop-color="{ORANGE[0]}"/></linearGradient>\n')
     f["clock-minute-hand"] = hand_svg(
         '  <path d="M -6 0 L 30 0" stroke="url(#mh)" stroke-width="2.6" stroke-linecap="round"/>\n'
-        f'  <circle cx="0" cy="0" r="1.8" fill="{ORANGE[1]}"/>\n',
+        '  <path d="M -4.5 -0.4 L 28.5 -0.4" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" opacity="0.55"/>\n'
+        f'  <circle cx="0" cy="0" r="1.8" fill="{ORANGE[1]}"/>\n'
+        '  <circle cx="-0.5" cy="-0.5" r="0.6" fill="#ffffff" opacity="0.7"/>\n',
         f'    <linearGradient id="mh" x1="-6" y1="0" x2="30" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{ORANGE[1]}"/><stop offset="1" stop-color="{ORANGE[0]}"/></linearGradient>\n')
     f["clock-second-hand"] = hand_svg(
         f'  <path d="M -9 0 L 35 0" stroke="{SECOND}" stroke-width="1" stroke-linecap="round"/>\n'
@@ -113,7 +140,7 @@ height = 4
 offset x = 11
 """
 
-README = "Kenny Glow: dark glass face, glowing cyan ring, orange hands (like the touchpad-tray mouse) and a red second hand. GPL-3.0-or-later (part of Kenny Glow).\n"
+README = "Kenny Glow: glossy dark glass face, chrome-banded, glowing cyan ring, orange hands (like the touchpad-tray mouse) and a red second hand. GPL-3.0-or-later (part of Kenny Glow).\n"
 
 
 def main():
