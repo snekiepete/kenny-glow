@@ -81,12 +81,14 @@ treeview.view:selected { box-shadow: none; }
 menu, .menu, .context-menu {
   border: 1px solid transparentize($cyan, 0.15);
   background-image: linear-gradient(to bottom, $glass_b, $glass_d);
-  menuitem:hover {
+  // colour the item only: its label inherits it, while an open submenu (whose CSS
+  // nodes sit under the hovered item) keeps its own text colour
+  > menuitem:hover {
     color: $dark_text;
     background-image: $accent_gloss;
-    label, accelerator { color: $dark_text; }
-    arrow, check, radio { color: $dark_text; }
+    > arrow, > check, > radio { color: $dark_text; }
   }
+  > menuitem { color: $text_color; }
   separator { background-color: transparentize($cyan, 0.55); }
 }
 popover.background {

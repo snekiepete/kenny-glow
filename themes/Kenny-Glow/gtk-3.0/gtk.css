@@ -6659,17 +6659,17 @@ menu, .menu, .context-menu {
   background-image: linear-gradient(to bottom, #2b3140, #141821);
 }
 
-menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
+menu > menuitem:hover, .menu > menuitem:hover, .context-menu > menuitem:hover {
   color: #06121e;
   background-image: linear-gradient(to bottom, #9bf7ff, #5ef2ff 48%, #20d2ff 52%, #2f7bff);
 }
 
-menu menuitem:hover label, menu menuitem:hover accelerator, .menu menuitem:hover label, .menu menuitem:hover accelerator, .context-menu menuitem:hover label, .context-menu menuitem:hover accelerator {
+menu > menuitem:hover > arrow, menu > menuitem:hover > check, menu > menuitem:hover > radio, .menu > menuitem:hover > arrow, .menu > menuitem:hover > check, .menu > menuitem:hover > radio, .context-menu > menuitem:hover > arrow, .context-menu > menuitem:hover > check, .context-menu > menuitem:hover > radio {
   color: #06121e;
 }
 
-menu menuitem:hover arrow, menu menuitem:hover check, menu menuitem:hover radio, .menu menuitem:hover arrow, .menu menuitem:hover check, .menu menuitem:hover radio, .context-menu menuitem:hover arrow, .context-menu menuitem:hover check, .context-menu menuitem:hover radio {
-  color: #06121e;
+menu > menuitem, .menu > menuitem, .context-menu > menuitem {
+  color: #e6edf7;
 }
 
 menu separator, .menu separator, .context-menu separator {
