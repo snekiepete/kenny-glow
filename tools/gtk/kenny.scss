@@ -1,0 +1,123 @@
+// Kenny Glow details on top of Adwaita: glow on focus, glossy cyan accents.
+$cyan: #3fd8ff;
+$cyan_l: #5ef2ff;
+$blue: #2f7bff;
+$dark_text: #06121e;
+$glass_b: #2b3140;
+$glass_d: #141821;
+$line: #3a4356;
+$accent_gloss: linear-gradient(to bottom, lighten($cyan_l, 12%), $cyan_l 48%, darken($cyan, 6%) 52%, $blue);
+
+// ---- focus glow on text fields
+entry:focus, spinbutton:not(.vertical):focus, entry:focus:not(:disabled) {
+  border-color: $cyan;
+  box-shadow: inset 0 0 0 1px transparentize($cyan, 0.4), 0 0 5px 1px transparentize($cyan, 0.55);
+}
+entry { caret-color: $cyan_l; }
+
+// ---- main action buttons: bright glossy cyan, dark text
+button.suggested-action, button.default:not(.flat) {
+  color: $dark_text; text-shadow: none; -gtk-icon-shadow: none;
+  border-color: darken($blue, 10%);
+  background-image: $accent_gloss;
+  box-shadow: inset 0 1px transparentize(white, 0.5), 0 0 6px transparentize($cyan, 0.5);
+  &:hover { background-image: linear-gradient(to bottom, lighten($cyan_l, 20%), lighten($cyan_l, 6%) 48%, $cyan 52%, lighten($blue, 8%)); }
+  &:active, &:checked { background-image: linear-gradient(to bottom, $blue, darken($cyan, 8%)); color: white; }
+  &:backdrop { color: transparentize($dark_text, 0.2); box-shadow: none; }
+  label { color: inherit; }
+}
+// hover rim on ordinary buttons
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.titlebutton):hover {
+  border-color: transparentize($cyan, 0.45);
+}
+
+// ---- checks, radios, switches
+check:checked, radio:checked, check:indeterminate, radio:indeterminate {
+  color: $dark_text; border-color: darken($blue, 10%);
+  background-image: $accent_gloss;
+  box-shadow: 0 0 4px transparentize($cyan, 0.5);
+  &:backdrop { box-shadow: none; }
+}
+switch:checked {
+  border-color: darken($blue, 10%);
+  background-image: linear-gradient(to right, $cyan_l, $blue);
+  box-shadow: 0 0 6px transparentize($cyan, 0.45);
+  slider { background-image: linear-gradient(to bottom, white, #d8f6ff); border-color: darken($blue, 15%); }
+  &:backdrop { box-shadow: none; }
+}
+
+// ---- sliders and progress
+scale trough highlight, progressbar progress {
+  border-color: darken($blue, 12%);
+  background-image: linear-gradient(to bottom, lighten($cyan_l, 15%), $cyan_l 45%, $cyan 55%, $blue);
+}
+scale slider {
+  background-image: radial-gradient(circle at 40% 30%, white, $cyan_l 45%, $blue);
+  border-color: darken($blue, 15%);
+  box-shadow: 0 0 5px transparentize($cyan, 0.4);
+  &:hover { background-image: radial-gradient(circle at 40% 30%, white, lighten($cyan_l, 10%) 50%, $cyan); }
+  &:backdrop { box-shadow: none; }
+}
+progressbar progress { box-shadow: 0 0 5px transparentize($cyan, 0.5); }
+
+// ---- tabs: glowing underline on the open tab
+notebook > header tab:checked {
+  box-shadow: inset 0 -3px $cyan;
+  label { color: $text_color; }
+}
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px $cyan, inset 0 -6px transparentize($cyan, 0.75); }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px $cyan; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 $cyan; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 $cyan; }
+
+// ---- selected rows: translucent cyan with a bright edge
+row:selected, list row:selected, treeview.view:selected, iconview:selected, flowbox flowboxchild:selected {
+  background-image: linear-gradient(to bottom, transparentize($cyan, 0.55), transparentize($blue, 0.7));
+  box-shadow: inset 3px 0 $cyan_l;
+}
+treeview.view:selected { box-shadow: none; }
+
+// ---- menus and popovers: dock glass with the cyan outline
+menu, .menu, .context-menu {
+  border: 1px solid transparentize($cyan, 0.15);
+  background-image: linear-gradient(to bottom, $glass_b, $glass_d);
+  menuitem:hover {
+    color: $dark_text;
+    background-image: $accent_gloss;
+    label, accelerator { color: $dark_text; }
+    arrow, check, radio { color: $dark_text; }
+  }
+  separator { background-color: transparentize($cyan, 0.55); }
+}
+popover.background {
+  border-color: transparentize($cyan, 0.2);
+  background-image: linear-gradient(to bottom, $glass_b, $glass_d);
+  box-shadow: 0 0 8px transparentize($cyan, 0.6);
+  &:backdrop { box-shadow: none; }
+  modelbutton.flat:hover { color: $dark_text; background-image: $accent_gloss; }
+}
+.menubar > menuitem:hover { box-shadow: inset 0 -3px $cyan; color: $text_color; }
+
+// ---- header bars (apps that draw their own title bar): match the Openbox title bars
+headerbar, .titlebar:not(headerbar) {
+  border-bottom-color: $cyan;
+  background-image: linear-gradient(to bottom, #4a5468, #2f3747 50%, #1d2230 50%, $glass_d);
+  box-shadow: inset 0 -1px transparentize($cyan, 0.6);
+  &:backdrop {
+    border-bottom-color: #05070b;
+    background-image: linear-gradient(to bottom, #323846, #252a35 50%, #1a1e27 50%, #12151c);
+    box-shadow: none;
+  }
+}
+
+// ---- tooltips
+tooltip.background, tooltip {
+  background-color: transparentize($glass_d, 0.05);
+  border: 1px solid transparentize($cyan, 0.3);
+}
+
+// ---- scrollbars: cyan when grabbed
+scrollbar slider:active { background-color: $cyan; }
+
+// ---- links
+*:link { color: $cyan_l; }
