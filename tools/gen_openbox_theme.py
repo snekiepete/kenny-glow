@@ -27,7 +27,8 @@ padding.height: 4
 # wider glass keys - needs Openbox with the window.button.width patch (openbox-kenny);
 # stock Openbox ignores this line and keeps the keys square
 window.button.width: 30
-window.handle.width: 0
+# a grab bar along the bottom of every window, with glowing grips at the corners for resizing
+window.handle.width: 6
 window.client.padding.width: 0
 window.client.padding.height: 0
 window.label.text.justify: center
@@ -62,12 +63,20 @@ window.active.label.bg: Parentrelative
 window.inactive.label.bg: Parentrelative
 window.active.label.text.color: {TEXT}
 window.inactive.label.text.color: {DIM}
-window.active.handle.bg: Flat Solid
-window.active.handle.bg.color: {BG_D}
-window.inactive.handle.bg: Flat Solid
-window.inactive.handle.bg.color: {BG_D}
-window.active.grip.bg: Parentrelative
-window.inactive.grip.bg: Parentrelative
+window.active.handle.bg: Flat Gradient Vertical
+window.active.handle.bg.color: #2f3747
+window.active.handle.bg.colorTo: {BG_D}
+window.inactive.handle.bg: Flat Gradient Vertical
+window.inactive.handle.bg.color: #252a35
+window.inactive.handle.bg.colorTo: #12151c
+window.active.grip.bg: Flat SplitVertical Gradient
+window.active.grip.bg.color.splitTo: {HL}
+window.active.grip.bg.color: {CYAN_L}
+window.active.grip.bg.colorTo: {CYAN}
+window.active.grip.bg.colorTo.splitTo: {BLUE}
+window.inactive.grip.bg: Flat Gradient Vertical
+window.inactive.grip.bg.color: #4a5468
+window.inactive.grip.bg.colorTo: #2b3140
 
 # ---- buttons: glossy glass keys - dark glass with a cyan symbol, lit cyan on hover,
 #      the close key lights red. The symbols are single-colour masks (Openbox can't shade them).
