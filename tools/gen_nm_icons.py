@@ -18,7 +18,7 @@ RED = "#ff4d5e"
 DARK = "#141821"
 PLATE = "#1d222d"
 
-CX, BASE_Y = 64, 94          # wifi fan origin
+CX, BASE_Y = 64, 86          # wifi fan origin (raised so the lit arcs sit mid-icon next to other tray icons)
 ARC_RADII = (26, 41, 56)
 
 
