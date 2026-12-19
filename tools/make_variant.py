@@ -360,6 +360,15 @@ def main():
             if not os.listdir(root):
                 os.rmdir(root)
 
+        # extras that live outside the icon theme: SysTray-X tray icons for Thunderbird
+        stx = os.path.join(repo, "extras", "systray-x")
+        if os.path.isdir(stx):
+            out = os.path.join(stx, sys.argv[1])
+            os.makedirs(out, exist_ok=True)
+            n = sum(1 for f in sorted(os.listdir(stx)) if f.endswith(".png")
+                    and shift.png(os.path.join(stx, f), os.path.join(out, f)))
+            print(f"  {n} SysTray-X tray icons written to extras/systray-x/{sys.argv[1]}/")
+
         # 3. Openbox theme
         obgen = os.path.join(tools, "gen_openbox_theme.py")
         if os.path.exists(obgen):
