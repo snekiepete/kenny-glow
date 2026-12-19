@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#3b647b"/>
+      <stop offset="0.55" stop-color="#212f4b"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cffbff"/>
+      <stop offset="0.18" stop-color="#5ef2ff"/>
+      <stop offset="0.4" stop-color="#235cbf"/>
+      <stop offset="0.55" stop-color="#a6f8ff"/>
+      <stop offset="0.75" stop-color="#2f7bff"/>
+      <stop offset="1" stop-color="#1c4a99"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#3fd8ff" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#3fd8ff" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#3fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#96f7ff"/>
+      <stop offset="0.35" stop-color="#5ef2ff"/>
+      <stop offset="1" stop-color="#2f7bff"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <defs><clipPath id="gc1"><path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z"/></clipPath></defs>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="#000000" opacity="0.45" filter="url(#drop)" transform="translate(0 4)"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="none" stroke="#3fd8ff" stroke-width="7" opacity="0.45" filter="url(#soft)"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="url(#body)"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="url(#underglow)"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="url(#gloss)"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="none" stroke="#05070b" stroke-width="6.5" stroke-linejoin="round" opacity="0.7"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="none" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" opacity="0.55"/>
+  <circle cx="66" cy="66" r="10.5" fill="#3fd8ff" opacity="0.55" filter="url(#softer)"/>
+  <path d="M46 94 C46 81 55 76 66 76 C77 76 86 81 86 94 Z" fill="#3fd8ff" opacity="0.55" filter="url(#softer)"/>
+  <circle cx="66" cy="66" r="10.5" fill="url(#lit)" stroke="#c4f9ff" stroke-width="1.5"/>
+  <circle cx="66" cy="66" r="10.5" fill="url(#gloss)"/>
+  <path d="M46 94 C46 81 55 76 66 76 C77 76 86 81 86 94 Z" fill="url(#lit)" stroke="#c4f9ff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M46 94 C46 81 55 76 66 76 C77 76 86 81 86 94 Z" fill="url(#gloss)"/>
+</svg>
