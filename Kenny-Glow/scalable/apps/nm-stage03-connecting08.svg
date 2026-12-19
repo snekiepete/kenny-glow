@@ -39,17 +39,17 @@
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
-  <circle cx="64" cy="100" r="11" fill="#3fd8ff" opacity="0.7" filter="url(#softer)"/>
-  <circle cx="64" cy="100" r="11" fill="url(#lit)"/>
-  <circle cx="64" cy="100" r="11" fill="url(#gloss)"/>
-  <path d="M40.0 82.0 A34 34 0 0 1 88.0 82.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
-  <path d="M40.0 82.0 A34 34 0 0 1 88.0 82.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M40.0 82.0 A34 34 0 0 1 88.0 82.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-  <path d="M23.0 65.0 A58 58 0 0 1 105.0 65.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
-  <path d="M23.0 65.0 A58 58 0 0 1 105.0 65.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M23.0 65.0 A58 58 0 0 1 105.0 65.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-  <path d="M6.0 48.0 A82 82 0 0 1 122.0 48.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
-  <path d="M6.0 48.0 A82 82 0 0 1 122.0 48.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M6.0 48.0 A82 82 0 0 1 122.0 48.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="64" cy="88" r="11" fill="#3fd8ff" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="64" cy="88" r="11" fill="url(#lit)"/>
+  <circle cx="64" cy="88" r="11" fill="url(#gloss)"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#3fd8ff" stroke-width="17" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="url(#lit)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" stroke="#ffffff" stroke-opacity="0.6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
   </g>
 </svg>

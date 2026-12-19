@@ -18,7 +18,7 @@ RED = "#ff4d5e"
 DARK = "#141821"
 PLATE = "#1d222d"
 
-CX, BASE_Y = 64, 86          # wifi fan origin (raised so the lit arcs sit mid-icon next to other tray icons)
+CX, BASE_Y = 64, 94          # wifi fan origin
 ARC_RADII = (26, 41, 56)
 
 
@@ -202,7 +202,7 @@ def spinner(pal, frame, nframes):
 
 
 # ---- borderless style (glass objects, no tile) ----
-B_CX, B_BASE_Y = 64, 106
+B_CX, B_BASE_Y = 64, 94          # raised so the lit arcs line up with other tray icons
 B_RADII = (34, 58, 82)
 B_WIDTH = 15
 UNLIT_RIM = "#4a5366"
