@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the Kenny Glow Openbox theme (themes/Kenny-Glow/openbox-3).
 
-Openbox buttons are 1-bit XBM masks painted in one colour per state, so the
-glowing orbs become solid discs with the symbol cut out; gloss lives in the
-split-gradient title bars and menu highlight. `kennyde.glow.color` tells
+Window buttons are glossy glass keys: each button's background is a raised split
+gradient (lit cyan on hover, red for close), and the symbol is a 1-bit XBM mask in
+one colour per state (Openbox can't shade a symbol). `kennyde.glow.color` tells
 Desktop Preferences which colour picom should glow in (Openbox ignores it).
 Usage: gen_openbox_theme.py OUTDIR   (e.g. themes/Kenny-Glow/openbox-3)
 """
@@ -66,35 +66,152 @@ window.inactive.handle.bg.color: {BG_D}
 window.active.grip.bg: Parentrelative
 window.inactive.grip.bg: Parentrelative
 
-# ---- buttons: glowing discs (cyan when focused, grey otherwise)
-window.active.button.unpressed.bg: Parentrelative
+# ---- buttons: glossy glass keys - dark glass with a cyan symbol, lit cyan on hover,
+#      the close key lights red. The symbols are single-colour masks (Openbox can't shade them).
+
+window.active.button.unpressed.bg: Flat SplitVertical Gradient Border
+window.active.button.unpressed.bg.color.splitTo: #606b84
+window.active.button.unpressed.bg.color: #3a4357
+window.active.button.unpressed.bg.colorTo: #242a38
+window.active.button.unpressed.bg.colorTo.splitTo: #171b25
+window.active.button.unpressed.bg.border.color: #2f9fc4
 window.active.button.unpressed.image.color: {CYAN}
-window.active.button.hover.bg: Parentrelative
-window.active.button.hover.image.color: {HL}
-window.active.button.pressed.bg: Parentrelative
-window.active.button.pressed.image.color: {BLUE}
-window.active.button.disabled.bg: Parentrelative
+
+window.active.button.hover.bg: Flat SplitVertical Gradient Border
+window.active.button.hover.bg.color.splitTo: #9ff8ff
+window.active.button.hover.bg.color: #5ef2ff
+window.active.button.hover.bg.colorTo: #34b4f0
+window.active.button.hover.bg.colorTo.splitTo: #2f7bff
+window.active.button.hover.bg.border.color: {HL}
+window.active.button.hover.image.color: {DARK}
+
+window.active.button.pressed.bg: Sunken SplitVertical Gradient Border
+window.active.button.pressed.bg.color.splitTo: #1f5f8a
+window.active.button.pressed.bg.color: #174a70
+window.active.button.pressed.bg.colorTo: #0f3554
+window.active.button.pressed.bg.colorTo.splitTo: #0a2740
+window.active.button.pressed.bg.border.color: {CYAN}
+window.active.button.pressed.image.color: {HL}
+
+window.active.button.disabled.bg: Flat SplitVertical Gradient Border
+window.active.button.disabled.bg.color.splitTo: #3c4352
+window.active.button.disabled.bg.color: #2a303c
+window.active.button.disabled.bg.colorTo: #1f242e
+window.active.button.disabled.bg.colorTo.splitTo: #151820
+window.active.button.disabled.bg.border.color: #2b3140
 window.active.button.disabled.image.color: {LINE}
-window.active.button.toggled.unpressed.bg: Parentrelative
+
+window.active.button.toggled.unpressed.bg: Flat SplitVertical Gradient Border
+window.active.button.toggled.unpressed.bg.color.splitTo: #606b84
+window.active.button.toggled.unpressed.bg.color: #3a4357
+window.active.button.toggled.unpressed.bg.colorTo: #242a38
+window.active.button.toggled.unpressed.bg.colorTo.splitTo: #171b25
+window.active.button.toggled.unpressed.bg.border.color: #2f9fc4
 window.active.button.toggled.unpressed.image.color: {CYAN_L}
-window.active.button.toggled.hover.bg: Parentrelative
-window.active.button.toggled.hover.image.color: {HL}
-window.active.button.toggled.pressed.bg: Parentrelative
-window.active.button.toggled.pressed.image.color: {BLUE}
-window.inactive.button.unpressed.bg: Parentrelative
-window.inactive.button.unpressed.image.color: #5c6577
-window.inactive.button.hover.bg: Parentrelative
-window.inactive.button.hover.image.color: {CYAN}
-window.inactive.button.pressed.bg: Parentrelative
-window.inactive.button.pressed.image.color: {BLUE}
-window.inactive.button.disabled.bg: Parentrelative
+
+window.active.button.toggled.hover.bg: Flat SplitVertical Gradient Border
+window.active.button.toggled.hover.bg.color.splitTo: #9ff8ff
+window.active.button.toggled.hover.bg.color: #5ef2ff
+window.active.button.toggled.hover.bg.colorTo: #34b4f0
+window.active.button.toggled.hover.bg.colorTo.splitTo: #2f7bff
+window.active.button.toggled.hover.bg.border.color: {HL}
+window.active.button.toggled.hover.image.color: {DARK}
+
+window.active.button.toggled.pressed.bg: Sunken SplitVertical Gradient Border
+window.active.button.toggled.pressed.bg.color.splitTo: #1f5f8a
+window.active.button.toggled.pressed.bg.color: #174a70
+window.active.button.toggled.pressed.bg.colorTo: #0f3554
+window.active.button.toggled.pressed.bg.colorTo.splitTo: #0a2740
+window.active.button.toggled.pressed.bg.border.color: {CYAN}
+window.active.button.toggled.pressed.image.color: {HL}
+
+window.active.button.close.hover.bg: Flat SplitVertical Gradient Border
+window.active.button.close.hover.bg.color.splitTo: #ffb3bb
+window.active.button.close.hover.bg.color: #ff6b7a
+window.active.button.close.hover.bg.colorTo: #e02a3d
+window.active.button.close.hover.bg.colorTo.splitTo: #9c1426
+window.active.button.close.hover.bg.border.color: #ffd0d5
+window.active.button.close.hover.image.color: #ffffff
+
+window.active.button.close.pressed.bg: Sunken SplitVertical Gradient Border
+window.active.button.close.pressed.bg.color.splitTo: #9c1426
+window.active.button.close.pressed.bg.color: #7a0f1e
+window.active.button.close.pressed.bg.colorTo: #5c0a16
+window.active.button.close.pressed.bg.colorTo.splitTo: #40060f
+window.active.button.close.pressed.bg.border.color: #ff6b7a
+window.active.button.close.pressed.image.color: #ffd0d5
+
+window.inactive.button.unpressed.bg: Flat SplitVertical Gradient Border
+window.inactive.button.unpressed.bg.color.splitTo: #3c4352
+window.inactive.button.unpressed.bg.color: #2a303c
+window.inactive.button.unpressed.bg.colorTo: #1f242e
+window.inactive.button.unpressed.bg.colorTo.splitTo: #151820
+window.inactive.button.unpressed.bg.border.color: #2b3140
+window.inactive.button.unpressed.image.color: #6b7385
+
+window.inactive.button.hover.bg: Flat SplitVertical Gradient Border
+window.inactive.button.hover.bg.color.splitTo: #9ff8ff
+window.inactive.button.hover.bg.color: #5ef2ff
+window.inactive.button.hover.bg.colorTo: #34b4f0
+window.inactive.button.hover.bg.colorTo.splitTo: #2f7bff
+window.inactive.button.hover.bg.border.color: {HL}
+window.inactive.button.hover.image.color: {DARK}
+
+window.inactive.button.pressed.bg: Sunken SplitVertical Gradient Border
+window.inactive.button.pressed.bg.color.splitTo: #1f5f8a
+window.inactive.button.pressed.bg.color: #174a70
+window.inactive.button.pressed.bg.colorTo: #0f3554
+window.inactive.button.pressed.bg.colorTo.splitTo: #0a2740
+window.inactive.button.pressed.bg.border.color: {CYAN}
+window.inactive.button.pressed.image.color: {HL}
+
+window.inactive.button.disabled.bg: Flat SplitVertical Gradient Border
+window.inactive.button.disabled.bg.color.splitTo: #3c4352
+window.inactive.button.disabled.bg.color: #2a303c
+window.inactive.button.disabled.bg.colorTo: #1f242e
+window.inactive.button.disabled.bg.colorTo.splitTo: #151820
+window.inactive.button.disabled.bg.border.color: #2b3140
 window.inactive.button.disabled.image.color: {LINE}
-window.inactive.button.toggled.unpressed.bg: Parentrelative
-window.inactive.button.toggled.unpressed.image.color: #5c6577
-window.inactive.button.toggled.hover.bg: Parentrelative
-window.inactive.button.toggled.hover.image.color: {CYAN}
-window.inactive.button.toggled.pressed.bg: Parentrelative
-window.inactive.button.toggled.pressed.image.color: {BLUE}
+
+window.inactive.button.toggled.unpressed.bg: Flat SplitVertical Gradient Border
+window.inactive.button.toggled.unpressed.bg.color.splitTo: #3c4352
+window.inactive.button.toggled.unpressed.bg.color: #2a303c
+window.inactive.button.toggled.unpressed.bg.colorTo: #1f242e
+window.inactive.button.toggled.unpressed.bg.colorTo.splitTo: #151820
+window.inactive.button.toggled.unpressed.bg.border.color: #2b3140
+window.inactive.button.toggled.unpressed.image.color: #8a93a6
+
+window.inactive.button.toggled.hover.bg: Flat SplitVertical Gradient Border
+window.inactive.button.toggled.hover.bg.color.splitTo: #9ff8ff
+window.inactive.button.toggled.hover.bg.color: #5ef2ff
+window.inactive.button.toggled.hover.bg.colorTo: #34b4f0
+window.inactive.button.toggled.hover.bg.colorTo.splitTo: #2f7bff
+window.inactive.button.toggled.hover.bg.border.color: {HL}
+window.inactive.button.toggled.hover.image.color: {DARK}
+
+window.inactive.button.toggled.pressed.bg: Sunken SplitVertical Gradient Border
+window.inactive.button.toggled.pressed.bg.color.splitTo: #1f5f8a
+window.inactive.button.toggled.pressed.bg.color: #174a70
+window.inactive.button.toggled.pressed.bg.colorTo: #0f3554
+window.inactive.button.toggled.pressed.bg.colorTo.splitTo: #0a2740
+window.inactive.button.toggled.pressed.bg.border.color: {CYAN}
+window.inactive.button.toggled.pressed.image.color: {HL}
+
+window.inactive.button.close.hover.bg: Flat SplitVertical Gradient Border
+window.inactive.button.close.hover.bg.color.splitTo: #ffb3bb
+window.inactive.button.close.hover.bg.color: #ff6b7a
+window.inactive.button.close.hover.bg.colorTo: #e02a3d
+window.inactive.button.close.hover.bg.colorTo.splitTo: #9c1426
+window.inactive.button.close.hover.bg.border.color: #ffd0d5
+window.inactive.button.close.hover.image.color: #ffffff
+
+window.inactive.button.close.pressed.bg: Sunken SplitVertical Gradient Border
+window.inactive.button.close.pressed.bg.color.splitTo: #9c1426
+window.inactive.button.close.pressed.bg.color: #7a0f1e
+window.inactive.button.close.pressed.bg.colorTo: #5c0a16
+window.inactive.button.close.pressed.bg.colorTo.splitTo: #40060f
+window.inactive.button.close.pressed.bg.border.color: #ff6b7a
+window.inactive.button.close.pressed.image.color: #ffd0d5
 
 # ---- menus: dock-style glass, cyan outline, glossy cyan highlight, glowing separators
 menu.border.color: {CYAN}
@@ -143,13 +260,12 @@ osd.button.pressed.bg.color: {BLUE}
 osd.button.pressed.box.color: {CYAN}
 """
 
-N = 17          # button mask size: sized for ~12-14pt title fonts (smaller fonts clip it)
-R = 8.1         # disc radius
+N = 11          # symbol mask size; the key around it is the button (title font height - 2)
 SS = 8          # supersampling for the 1-bit edge
 
 
-def mask(cut):
-    """Disc with a symbol cut out. cut(x, y) -> True where the symbol is (in -1..1 coords)."""
+def mask(on):
+    """The symbol alone. on(x, y) -> True where the symbol is, in -1..1 coords across the mask."""
     rows = []
     c = (N - 1) / 2
     for y in range(N):
@@ -160,8 +276,7 @@ def mask(cut):
                 for sx in range(SS):
                     px = x + (sx + 0.5) / SS - 0.5
                     py = y + (sy + 0.5) / SS - 0.5
-                    dx, dy = px - c, py - c
-                    if math.hypot(dx, dy) <= R and not cut(dx / R, dy / R):
+                    if on((px - c) / c, (py - c) / c):
                         hits += 1
             row.append(hits * 2 >= SS * SS)
         rows.append(row)
@@ -174,18 +289,22 @@ def seg(px, py, x1, y1, x2, y2, w):
     return math.hypot(px - (x1 + t * vx), py - (y1 + t * vy)) <= w
 
 
-W = 0.17  # symbol stroke half-width, in disc radii
+def box(x, y, cx, cy, h, t):
+    m = max(abs(x - cx), abs(y - cy))
+    return h - t <= m <= h
+
+
+W = 0.19  # symbol stroke half-width (about 2 px at 11 px)
 GLYPHS = {
-    "close": lambda x, y: seg(x, y, -.42, -.42, .42, .42, W) or seg(x, y, .42, -.42, -.42, .42, W),
-    "iconify": lambda x, y: seg(x, y, -.45, .22, .45, .22, W),
-    "max": lambda x, y: (max(abs(x), abs(y + .02)) <= .48 and max(abs(x), abs(y + .02)) >= .48 - 2 * W * .8)
-                        or (abs(x) <= .48 and -.5 <= y <= -.24),
-    "max_toggled": lambda x, y: ((max(abs(x + .1), abs(y - .1)) <= .38 and max(abs(x + .1), abs(y - .1)) >= .38 - 2 * W * .7)
-                                 or seg(x, y, -.12, -.48, .5, -.48, W * .7) or seg(x, y, .5, -.48, .5, .12, W * .7)),
-    "desk": lambda x, y: math.hypot(x, y) <= .3,
-    "desk_toggled": lambda x, y: .16 <= math.hypot(x, y) <= .38,
-    "shade": lambda x, y: seg(x, y, -.42, -.2, .42, -.2, W),
-    "shade_toggled": lambda x, y: seg(x, y, -.42, .2, .42, .2, W),
+    "close": lambda x, y: seg(x, y, -.78, -.78, .78, .78, W) or seg(x, y, .78, -.78, -.78, .78, W),
+    "iconify": lambda x, y: seg(x, y, -.8, .62, .8, .62, W),
+    "max": lambda x, y: box(x, y, 0, 0, .86, .34) or (abs(x) <= .86 and -.86 <= y <= -.42),
+    "max_toggled": lambda x, y: (box(x, y, -.2, .2, .62, .3)
+                                 or seg(x, y, -.2, -.86, .86, -.86, W * .8) or seg(x, y, .86, -.86, .86, .2, W * .8)),
+    "desk": lambda x, y: math.hypot(x, y) <= .45,
+    "desk_toggled": lambda x, y: .4 <= math.hypot(x, y) <= .78,
+    "shade": lambda x, y: seg(x, y, -.8, -.45, .8, -.45, W),
+    "shade_toggled": lambda x, y: seg(x, y, -.8, .45, .8, .45, W),
 }
 
 
