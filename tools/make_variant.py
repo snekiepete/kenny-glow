@@ -116,6 +116,16 @@ class HueShift:
         im = Image.open(src).convert("RGBA")
         a = np.asarray(im).astype(np.float32) / 255
         rgb, al = a[..., :3], a[..., 3]
+        out, w = self.array(rgb)
+        if (w * al).sum() < 0.004 * al.sum() + 1:
+            return False
+        res = np.concatenate([out, al[..., None]], -1)
+        Image.fromarray((np.clip(res, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(dst, format="PNG")
+        return True
+
+    def array(self, rgb):
+        """Recolour a float RGB array (0..1, HxWx3); returns (new array, per-pixel weight)."""
+        import numpy as np
         mx, mn = rgb.max(-1), rgb.min(-1)
         v, d = mx, mx - mn
         s = np.where(mx > 0, d / np.maximum(mx, 1e-6), 0)
@@ -124,8 +134,6 @@ class HueShift:
         h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60
         h = np.where(d > 0, h, 0)
         w = np.clip((h - 165) / 7, 0, 1) * np.clip((228 - h) / 6, 0, 1) * np.clip((s - 0.12) / 0.13, 0, 1) * np.clip((v - 0.25) / 0.15, 0, 1)
-        if (w * al).sum() < 0.004 * al.sum() + 1:
-            return False
         t = np.clip((h - 186) / 32, 0, 1)
         nh = (self.hl + (self.hd - self.hl) * t) * 360
         nv = v * (self.vl + (self.vd - self.vl) * t)
@@ -139,10 +147,7 @@ class HueShift:
         gg = np.choose(sec, [x, c, c, x, z, z])
         bb = np.choose(sec, [z, z, x, c, c, x])
         new = np.stack([rr + m, gg + m, bb + m], -1)
-        out = rgb + (new - rgb) * w[..., None]
-        res = np.concatenate([out, al[..., None]], -1)
-        Image.fromarray((np.clip(res, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(dst, format="PNG")
-        return True
+        return rgb + (new - rgb) * w[..., None], w
 
 
 def swapped_tools(repo, cmap, tmp):
