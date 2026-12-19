@@ -22,7 +22,7 @@ env = (f'  <path d="{body}" fill="none" stroke="{pal[2]}" stroke-width="7" opaci
        f'  <path d="M15 36 L64 72 L113 36" fill="none" stroke="url(#lit)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n')
 inner = ksvg(kdefs(pal) + env)
 inner = inner.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">',
-                      '<svg x="54" y="52" width="76" height="76" viewBox="0 0 128 128">', 1)
+                      '<svg x="70" y="70" width="60" height="60" viewBox="0 0 128 128">', 1)
 defs, orb = "", inner
 img = f'<image x="0" y="0" width="128" height="128" xlink:href="data:image/png;base64,{b64}"/>'
 def svg(badge):
