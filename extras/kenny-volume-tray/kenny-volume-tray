@@ -2,7 +2,7 @@
 """kenny-volume-tray: the volume as a native tray item (StatusNotifierItem) for Cairo-Tray.
 
 Icon: the Kenny Glow volume gauge with a badge showing the exact volume %, or a red X when muted
-(icons from tools/gen_volume_tray_icons.py). Scroll over it to change the volume (5% steps, up to
+(icons from tools/gen_volume_tray_icons.py). Scroll over it to change the volume (2% steps, up to
 100%), click to mute or unmute, right-click (or middle-click) to open pavucontrol.
 
 Follows the default output and updates the moment the volume changes anywhere (keys, apps, the
@@ -21,7 +21,7 @@ from gi.repository import Gio, GLib  # noqa: E402
 
 WATCHER = "org.kde.StatusNotifierWatcher"
 ITEM_PATH = "/StatusNotifierItem"
-STEP = 5          # % per scroll step
+STEP = 2          # % per scroll step
 MAX = 100         # scrolling stops here (the mixer can still go higher)
 MIXER = ["pavucontrol"]
 
@@ -181,6 +181,10 @@ class VolumeTray:
 
 
 def main():
+    # --startup-volume N (used by the autostart entry): set the volume once, at login
+    if "--startup-volume" in sys.argv:
+        n = sys.argv[sys.argv.index("--startup-volume") + 1]
+        run("pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{int(n)}%")
     VolumeTray()
     GLib.MainLoop().run()
 
