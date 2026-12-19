@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""kenny-mail-badge: a Kenny Glow badge on the dock's Thunderbird launcher showing new unread mail.
+
+Checks every inbox set up in GNOME Online Accounts (Google sign-in, or IMAP with a saved password)
+every couple of minutes, whether or not Thunderbird is running. It counts "new since you last
+looked": unread mail that arrived after the last time Thunderbird was the active window. Opening
+Thunderbird (or clicking its launcher) clears the badge. Mail you read elsewhere drops off too.
+
+  kenny-mail-badge            run (started at login from ~/.config/autostart)
+  kenny-mail-badge --status   print each account's new and total unread count
+  kenny-mail-badge --reset    clear the badge now (as if you had looked)
+"""
+import fcntl, imaplib, json, os, re, signal, subprocess, sys, threading, time
+
+import gi
+gi.require_version("Goa", "1.0")
+from gi.repository import Gio, GLib, Goa
+
+sys.path.insert(0, os.path.expanduser("~/.local/lib/kenny-glow"))
+import kenny_badge as kb  # noqa: E402
+
+POLL_SECONDS = 120          # how often the inboxes are checked
+FOCUS_SECONDS = 3           # how often we look at which window is active
+LAUNCHER = "class=org.mozilla.thunderbird"   # the dock icon that gets the badge
+CORNER = 1                  # Cairo-Dock overlay position: 1 = lower right
+DOCK = "org.cairodock.CairoDock"
+DOCK_PATH = "/org/cairodock/CairoDock"
+
+STATE_DIR = os.path.expanduser("~/.local/state/kenny-mail-badge")
+CACHE_DIR = os.path.expanduser("~/.cache/kenny-mail-badge")
+STATE = os.path.join(STATE_DIR, "state.json")
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+# ---------- mail ----------
+
+def short_name(acct):
+    who = acct.props.presentation_identity or acct.props.identity
+    if acct.props.provider_type == "google":
+        return "Gmail"
+    dom = who.split("@")[-1].lower()
+    if dom in ("me.com", "icloud.com", "mac.com"):
+        return "iCloud"
+    if dom.startswith("yahoo."):
+        return "Yahoo"
+    return who
+
+
+def connect(obj):
+    """An IMAP connection logged in to this account, or None if it has no mail server."""
+    acct, mail = obj.get_account(), obj.get_mail()
+    if acct.props.mail_disabled or mail is None or not mail.props.imap_host:
+        return None
+    host, _, port = mail.props.imap_host.partition(":")
+    if mail.props.imap_use_ssl:
+        im = imaplib.IMAP4_SSL(host, int(port or 993), timeout=30)
+    else:
+        im = imaplib.IMAP4(host, int(port or 143), timeout=30)
+        if mail.props.imap_use_tls:
+            im.starttls()
+    user = mail.props.imap_user_name
+    if obj.get_oauth2_based():
+        token = obj.get_oauth2_based().call_get_access_token_sync(None)[0]
+        im.authenticate("XOAUTH2", lambda _: f"user={user}\1auth=Bearer {token}\1\1".encode())
+    else:
+        im.login(user, obj.get_password_based().call_get_password_sync("imap-password", None))
+    return im
+
+
+def check(obj, state, reset):
+    """(name, new, unread) for one account; updates state[key]. Raises on network/sign-in errors."""
+    acct = obj.get_account()
+    key = f"{acct.props.provider_type}:{acct.props.identity}"
+    im = connect(obj)
+    if im is None:
+        return None
+    try:
+        typ, data = im.status("INBOX", "(UIDNEXT UIDVALIDITY UNSEEN)")
+        line = data[0].decode()
+        num = lambda k: int(re.search(k + r" (\d+)", line).group(1))  # noqa: E731
+        uidnext, uidvalidity, unread = num("UIDNEXT"), num("UIDVALIDITY"), num("UNSEEN")
+        st = state.get(key)
+        if reset or st is None or st.get("uidvalidity") != uidvalidity:
+            st = state[key] = {"uidvalidity": uidvalidity, "base": uidnext}
+        new = 0
+        if uidnext > st["base"] and unread:
+            im.select("INBOX", readonly=True)
+            typ, data = im.uid("SEARCH", None, f"UNSEEN UID {st['base']}:*")
+            # "n:*" always includes the newest message, even if it is older than n
+            new = sum(1 for u in (data[0] or b"").split() if int(u) >= st["base"])
+        return short_name(acct), new, unread
+    finally:
+        try:
+            im.logout()
+        except Exception:
+            pass
+
+
+def load_state():
+    try:
+        with open(STATE) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(state, fh, indent=1)
+    os.replace(tmp, STATE)
+
+
+def accounts():
+    return Goa.Client.new_sync(None).get_accounts()
+
+
+# ---------- the badge on the dock ----------
+
+def badge_file(total):
+    text = str(total) if total < 100 else "99+"
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    path = os.path.join(CACHE_DIR, f"badge-{text.replace('+', 'plus')}.svg")
+    if not os.path.exists(path):
+        defs, body = kb.badge("text", kb.ATTN, text)
+        with open(path, "w") as fh:
+            fh.write('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="59 59 76 76">'
+                     f"<defs>{defs}</defs>{body}</svg>")
+    return path
+
+
+class Badge:
+    def __init__(self):
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        self.total = 0
+        self.dock_up = False
+        Gio.bus_watch_name(Gio.BusType.SESSION, DOCK, Gio.BusNameWatcherFlags.NONE,
+                           self._dock_appeared, self._dock_vanished)
+
+    def _emblem(self, image):
+        self.bus.call(DOCK, DOCK_PATH, DOCK, "SetEmblem", GLib.Variant("(sis)", (image, CORNER, LAUNCHER)),
+                      None, Gio.DBusCallFlags.NONE, 5000, None, self._done, None)
+
+    def _done(self, bus, res, _):
+        try:
+            bus.call_finish(res)
+        except GLib.Error as e:
+            log("dock:", e.message)
+
+    def _apply(self):
+        if not self.dock_up:
+            return False
+        self._emblem("none")
+        if self.total:
+            self._emblem(badge_file(self.total))
+        return False
+
+    def _dock_appeared(self, *a):
+        self.dock_up = True
+        GLib.timeout_add_seconds(5, self._apply)   # give the dock time to load its launchers
+
+    def _dock_vanished(self, *a):
+        self.dock_up = False
+
+    def show(self, total):
+        if total != self.total:
+            log("new mail:", total)
+            self.total = total
+            self._apply()
+
+
+# ---------- watching for Thunderbird ----------
+
+def thunderbird_active():
+    try:
+        out = subprocess.run(["xprop", "-root", "-notype", "_NET_ACTIVE_WINDOW"],
+                             capture_output=True, text=True, timeout=2).stdout
+        wid = out.split()[-1]
+        if not wid.startswith("0x") or int(wid, 16) == 0:
+            return False
+        out = subprocess.run(["xprop", "-id", wid, "-notype", "WM_CLASS"],
+                             capture_output=True, text=True, timeout=2).stdout
+        return "thunderbird" in out.lower()
+    except (OSError, subprocess.SubprocessError, IndexError, ValueError):
+        return False
+
+
+# ---------- main ----------
+
+class App:
+    def __init__(self):
+        self.badge = Badge()
+        self.state = load_state()
+        self.wake = threading.Event()
+        self.reset_wanted = False
+        self.tb_was_active = False
+        self.lock = threading.Lock()
+        threading.Thread(target=self._worker, daemon=True).start()
+        GLib.timeout_add_seconds(FOCUS_SECONDS, self._watch_focus)
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self._on_reset_signal)
+
+    def reset(self):
+        self.reset_wanted = True
+        self.badge.show(0)
+        self.wake.set()
+
+    def _on_reset_signal(self):
+        log("reset requested")
+        self.reset()
+        return True
+
+    def _watch_focus(self):
+        active = thunderbird_active()
+        if active and not self.tb_was_active:
+            self.reset()
+        self.tb_was_active = active
+        return True
+
+    def _worker(self):
+        while True:
+            reset, self.reset_wanted = self.reset_wanted or self.tb_was_active, False
+            total, seen = 0, set()
+            try:
+                objs = accounts()
+            except GLib.Error as e:
+                log("online accounts:", e.message)
+                objs = []
+            for obj in objs:
+                key = f"{obj.get_account().props.provider_type}:{obj.get_account().props.identity}"
+                seen.add(key)
+                try:
+                    r = check(obj, self.state, reset)
+                except Exception as e:  # offline, sign-in expired, server hiccup: keep the last count
+                    log(obj.get_account().props.presentation_identity, "error:", e)
+                    r = None
+                    total += self.state.get(key, {}).get("last_new", 0)
+                if r:
+                    self.state[key]["last_new"] = r[1]
+                    total += r[1]
+            for gone in set(self.state) - seen:
+                del self.state[gone]
+            try:
+                save_state(self.state)
+            except OSError as e:
+                log("state:", e)
+            GLib.idle_add(self.badge.show, total if not self.reset_wanted else 0)
+            self.wake.wait(POLL_SECONDS)
+            self.wake.clear()
+
+
+def status():
+    state = load_state()
+    for obj in accounts():
+        acct = obj.get_account()
+        try:
+            r = check(obj, dict(state), False)
+            print(f"{acct.props.presentation_identity}: " +
+                  (f"{r[1]} new, {r[2]} unread in Inbox" if r else "no mail server (skipped)"))
+        except Exception as e:
+            print(f"{acct.props.presentation_identity}: error: {e}")
+
+
+def main():
+    if "--status" in sys.argv:
+        return status()
+    if "--reset" in sys.argv:
+        return subprocess.run(["pkill", "-USR1", "-f", "kenny-mail-badge$"]).returncode
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    lockfh = open(os.path.join(CACHE_DIR, "lock"), "w")
+    try:
+        fcntl.flock(lockfh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("kenny-mail-badge is already running")
+        return 1
+    App()
+    log("started")
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
