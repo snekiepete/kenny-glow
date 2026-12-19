@@ -48,10 +48,15 @@ def mix(c1, c2, t):
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-def colour_map(p):
+# other cyans used by the GTK theme generator; swapped through the hue shift
+EXTRA_CYANS = ("#1a86b8", "#0f5f86", "#3fb8e0", "#155f86", "#d8f6ff")
+
+
+def colour_map(p, shift=None):
     """Exact swaps for the cyan colours that appear literally in the generators."""
     a, b, g, h = p
-    return {"#5ef2ff": a, "#2f7bff": b, "#3fd8ff": g, "#c4f9ff": h,
+    extra = {c: shift.hexcol(c) for c in EXTRA_CYANS} if shift else {}
+    return extra | {"#5ef2ff": a, "#2f7bff": b, "#3fd8ff": g, "#c4f9ff": h,
             "#9ff8ff": mix(a, "#ffffff", 0.4), "#34b4f0": mix(g, b, 0.5), "#2f9fc4": mix(g, "#000000", 0.25),
             "#1f5f8a": mix(b, "#000000", 0.45), "#174a70": mix(b, "#000000", 0.55),
             "#0f3554": mix(b, "#000000", 0.67), "#0a2740": mix(b, "#000000", 0.77),
@@ -163,8 +168,8 @@ def dock(variant, src):
     suffix, pal, hl, hd, vl, vd = VARIANTS[variant]
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     name = f"Kenny-Glow-{suffix}"
-    cmap = colour_map(pal)
     shift = HueShift(hl, hd, vl, vd)
+    cmap = colour_map(pal, shift)
     cd = os.path.join(repo, "cairo-dock")
     src = src or os.path.join(cd, "theme", "Kenny-Glow")
     src = os.path.realpath(src)
@@ -249,8 +254,8 @@ def main():
     src_theme = os.path.join(repo, "Kenny-Glow")
     name = f"Kenny-Glow-{suffix}"
     dst_theme = os.path.join(repo, name)
-    cmap = colour_map(pal)
     shift = HueShift(hl, hd, vl, vd)
+    cmap = colour_map(pal, shift)
 
     # index of the base theme: icon file name -> relative paths
     where = {}
@@ -376,11 +381,25 @@ def main():
             shutil.rmtree(os.path.join(obdir, "openbox-3"), ignore_errors=True)
             subprocess.run([sys.executable, obgen, os.path.join(obdir, "openbox-3")], cwd=repo, check=True,
                            capture_output=True)
+            # GTK 2/3 theme
+            gtkgen = os.path.join(tools, "gen_gtk_theme.py")
+            has_gtk = False
+            if os.path.exists(gtkgen):
+                if shutil.which("sassc"):
+                    r = subprocess.run([sys.executable, gtkgen, os.path.join(obdir, "gtk-3.0")], cwd=repo,
+                                       capture_output=True, text=True)
+                    has_gtk = r.returncode == 0
+                    print(f"  GTK theme written to themes/{name}/gtk-3.0 and gtk-2.0" if has_gtk
+                          else f"  GTK theme failed: {r.stderr.strip()[-300:]}")
+                else:
+                    print("  GTK theme skipped: install sassc (sudo pacman -S sassc) and run this again")
             base_it = os.path.join(repo, "themes", "Kenny-Glow", "index.theme")
             if os.path.exists(base_it):
                 t = open(base_it).read()
                 t = re.sub(r"^Name=.*$", f"Name=Kenny Glow {suffix}", t, flags=re.M)
                 t = re.sub(r"^IconTheme=.*$", f"IconTheme={name}", t, flags=re.M)
+                if has_gtk:
+                    t = re.sub(r"^GtkTheme=.*$", f"GtkTheme={name}", t, flags=re.M)
                 open(os.path.join(obdir, "index.theme"), "w").write(t)
             print(f"  Openbox theme written to themes/{name}/openbox-3")
     finally:
