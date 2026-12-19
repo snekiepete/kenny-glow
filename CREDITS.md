@@ -19,3 +19,10 @@ only to mark the Firefox launcher; Kenny Glow is not affiliated with or endorsed
 ## GTK theme
 
 `themes/Kenny-Glow/gtk-3.0` is compiled by `tools/gen_gtk_theme.py` from GTK 3.24's Adwaita stylesheet (vendored in `tools/gtk/adwaita`, from https://gitlab.gnome.org/GNOME/gtk, LGPL-2.1-or-later) with the Kenny Glow colours and `tools/gtk/kenny.scss` on top. Its assets are Adwaita's.
+
+### thunderbird.png (`Kenny-Glow/<size>/apps/thunderbird.png`, 16-512 px; also org.mozilla.Thunderbird)
+- Jeff Peterson's own artwork: a silver bird wrapped around a glass envelope showing a world map,
+  in Kenny Glow colours (source: `art/thunderbird-bird.png`).
+
+Thunderbird is a trademark of the Mozilla Foundation in the U.S. and other countries. This icon is used
+only to mark the Thunderbird launcher; Kenny Glow is not affiliated with or endorsed by Mozilla.
