@@ -1,7 +1,7 @@
 # Kenny Glow icons for Thunderbird's SysTray-X tray icon
 
 - `thunderbird-tray.png`: no unread mail
-- `thunderbird-tray-unread.png`: unread mail (envelope badge)
+- `thunderbird-tray-unread.png`: unread mail (amber glass envelope, like the PCManFM folder icon)
 
 SysTray-X → Preferences → Icon:
 - Default icon: Custom icon → `thunderbird-tray.png`
