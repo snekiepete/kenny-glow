@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""kenny-menu: lays out the Applications Menu (Cairo-Dock's GMenu) in KennyDE's sections.
+
+Writes ~/.config/menus/gnome-applications.menu (Cairo-Dock's menu reads "gnome-applications.menu",
+and a copy in your own config folder takes priority over the system one) and a .directory file
+per section in ~/.local/share/desktop-directories (section names and Kenny Glow icons).
+
+Apps are placed by their menu name (the rules below); anything new that no rule mentions goes to
+its usual section by category, so newly installed apps still show up. Apps in HIDE are left out
+of the menu only: nothing is uninstalled, and they still run from a terminal.
+
+Usage: kenny-menu            write the menu (and show where each app went)
+       kenny-menu --undo     remove it (back to the system menu)
+"""
+import configparser
+import glob
+import os
+import sys
+from xml.sax.saxutils import escape
+
+HOME = os.path.expanduser("~")
+MENU = os.path.join(HOME, ".config", "menus", "gnome-applications.menu")
+DIRS = os.path.join(HOME, ".local", "share", "desktop-directories")
+
+# section id: (menu name, icon, app names; a name ending in * matches the beginning)
+SECTIONS = [
+    ("internet", "Internet", "applications-internet",
+     ["Firefox", "Thunderbird", "Remmina", "KennyGentoo-PI*"]),
+    ("office", "Office", "applications-office",
+     ["OnlyOffice", "ONLYOFFICE*", "LibreOffice*"]),
+    ("multimedia", "Multimedia", "applications-multimedia",
+     ["Volume Control", "Flameshot"]),
+    ("accessories", "Accessories", "applications-accessories",
+     ["ROXTerm", "L3afpad", "PCMan File Manager", "Task Manager", "Arch-Update"]),
+    ("system", "System", "applications-system",
+     ["GParted", "ROG Control Center", "NVIDIA X Server Settings", "Cairo-Dock"]),
+    ("settings", "Settings", "preferences-system",
+     ["Desktop Preferences", "Power Manager", "Display", "Mouse and Touchpad", "Keyboard",
+      "Advanced Network Configuration", "Notifications"]),
+]
+# where anything new goes, by its first main category
+BY_CATEGORY = {"Network": "internet", "Office": "office", "AudioVideo": "multimedia", "Audio": "multimedia",
+               "Video": "multimedia", "Graphics": "multimedia", "Utility": "accessories",
+               "System": "system", "Settings": "settings", "Development": "accessories",
+               "Game": "multimedia", "Education": "office", "Science": "office"}
+HIDE = ["Avahi*", "Qt V4L2*", "CMake", "Vim", "UXTerm", "XTerm", "Cairo-Dock (Fallback Mode)", "About Xfce",
+        "Settings Editor", "Settings Manager", "Accessibility", "Color Profiles", "Default Applications",
+        "Preferred Applications", "File Manager", "Terminal Emulator", "Mail Reader", "Web Browser",
+        "Appearance"]
+
+
+def matches(name, pats):
+    return any(name.startswith(p[:-1]) if p.endswith("*") else name == p for p in pats)
+
+
+def desktop_files():
+    """(desktop-file id, Name, Categories) for every visible app; user copies win."""
+    seen, out = set(), []
+    dirs = [os.path.join(HOME, ".local", "share", "applications")] + \
+        [os.path.join(d, "applications") for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")]
+    for d in dirs:
+        for f in sorted(glob.glob(os.path.join(d, "**", "*.desktop"), recursive=True)):
+            fid = os.path.relpath(f, d).replace("/", "-")
+            if fid in seen:
+                continue
+            seen.add(fid)
+            c = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                c.read(f, encoding="utf-8")
+                e = c["Desktop Entry"]
+            except Exception:
+                continue
+            if e.get("NoDisplay", "false").lower() == "true" or e.get("Hidden", "false").lower() == "true":
+                continue
+            if e.get("Type", "Application") != "Application":
+                continue
+            out.append((fid, e.get("Name", fid), [x for x in e.get("Categories", "").split(";") if x]))
+    return out
+
+
+def main():
+    if "--undo" in sys.argv:
+        for p in [MENU] + glob.glob(os.path.join(DIRS, "kenny-*.directory")):
+            if os.path.exists(p):
+                os.remove(p)
+        print("Removed: Cairo-Dock's menu is back to the system layout (restart the dock to see it).")
+        return
+    placed = {sid: [] for sid, *_ in SECTIONS}
+    hidden, names_done = [], set()
+    for fid, name, cats in desktop_files():
+        if matches(name, HIDE):
+            hidden.append((fid, name))
+            continue
+        if name in names_done:              # same app listed twice (e.g. two copies of a launcher)
+            hidden.append((fid, name + " (duplicate)"))
+            continue
+        sid = next((s for s, _, _, pats in SECTIONS if matches(name, pats)), None)
+        if not sid:
+            sid = next((BY_CATEGORY[c] for c in cats if c in BY_CATEGORY), "accessories")
+        placed[sid].append((fid, name))
+        names_done.add(name)
+
+    os.makedirs(os.path.dirname(MENU), exist_ok=True)
+    os.makedirs(DIRS, exist_ok=True)
+    xml = ['<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"',
+           ' "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">',
+           '<!-- KennyDE Applications Menu, written by kenny-menu: run "kenny-menu --undo" to remove -->',
+           '<Menu>', '  <Name>Applications</Name>', '  <Directory>X-GNOME-Menu-Applications.directory</Directory>',
+           '  <DefaultAppDirs/>', '  <DefaultDirectoryDirs/>', '  <DefaultMergeDirs/>']
+    for sid, title, icon, _ in SECTIONS:
+        with open(os.path.join(DIRS, f"kenny-{sid}.directory"), "w") as fh:
+            fh.write(f"[Desktop Entry]\nType=Directory\nName={title}\nIcon={icon}\n")
+        xml += ['  <Menu>', f'    <Name>{escape(title)}</Name>', f'    <Directory>kenny-{sid}.directory</Directory>',
+                '    <Include>'] + [f'      <Filename>{escape(fid)}</Filename>' for fid, _ in placed[sid]] + \
+               ['    </Include>', '  </Menu>']
+    xml += ['  <Layout>'] + [f'    <Menuname>{escape(t)}</Menuname>' for _, t, _, _ in SECTIONS] + \
+           ['    <Merge type="menus"/>', '  </Layout>', '</Menu>', '']
+    with open(MENU, "w") as fh:
+        fh.write("\n".join(xml))
+    for sid, title, _, _ in SECTIONS:
+        print(f"{title}: " + ", ".join(n for _, n in placed[sid]))
+    print("Hidden: " + ", ".join(n for _, n in hidden))
+    print(f"Wrote {MENU}")
+
+
+if __name__ == "__main__":
+    main()
