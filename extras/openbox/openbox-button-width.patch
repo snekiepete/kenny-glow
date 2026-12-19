@@ -1,0 +1,144 @@
+diff --git a/obrender/theme.c b/obrender/theme.c
+index 2a4f6e1..7a5b95c 100644
+--- a/obrender/theme.c
++++ b/obrender/theme.c
+@@ -271,6 +271,7 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
+     READ_INT("menu.separator.padding.height", theme->menu_sep_paddingy, 0, 100, 3);
+     READ_INT("window.client.padding.width", theme->cbwidthx, 0, 100, theme->paddingx);
+     READ_INT("window.client.padding.height", theme->cbwidthy, 0, 100, theme->cbwidthx);
++    READ_INT("window.button.width", theme->button_width, 0, 100, 0);
+ 
+     /* load colors */
+     READ_COLOR_("window.active.border.color",
+@@ -983,6 +984,9 @@ RrTheme* RrThemeNew(const RrInstance *inst, const gchar *name,
+             theme->paddingy * 2;
+     }
+     theme->button_size = theme->label_height - 2;
++    /* window.button.width makes the buttons wider; never narrower than tall */
++    if (theme->button_width < theme->button_size)
++        theme->button_width = theme->button_size;
+     theme->grip_width = 25;
+ 
+     RrAppearanceFree(fbs.focused_disabled);
+diff --git a/obrender/theme.h b/obrender/theme.h
+index 8797f0b..fb510d0 100644
+--- a/obrender/theme.h
++++ b/obrender/theme.h
+@@ -174,6 +174,11 @@ struct _RrTheme {
+     RrAppearance *osd_focused_button;
+ 
+     gchar *name;
++
++    /* width of the titlebar buttons (window.button.width); the height is
++       button_size. Kept at the end of the struct so the layout of the fields
++       before it doesn't change. */
++    gint button_width;
+ };
+ 
+ /*! The font values are all optional. If a NULL is used for any of them, then
+diff --git a/openbox/frame.c b/openbox/frame.c
+index eaf7e86..6a4f3c9 100644
+--- a/openbox/frame.c
++++ b/openbox/frame.c
+@@ -201,17 +201,17 @@ static void set_theme_statics(ObFrame *self)
+ {
+     /* set colors/appearance/sizes for stuff that doesn't change */
+     XResizeWindow(obt_display, self->max,
+-                  ob_rr_theme->button_size, ob_rr_theme->button_size);
++                  ob_rr_theme->button_width, ob_rr_theme->button_size);
+     XResizeWindow(obt_display, self->iconify,
+-                  ob_rr_theme->button_size, ob_rr_theme->button_size);
++                  ob_rr_theme->button_width, ob_rr_theme->button_size);
+     XResizeWindow(obt_display, self->icon,
+                   ob_rr_theme->button_size + 2, ob_rr_theme->button_size + 2);
+     XResizeWindow(obt_display, self->close,
+-                  ob_rr_theme->button_size, ob_rr_theme->button_size);
++                  ob_rr_theme->button_width, ob_rr_theme->button_size);
+     XResizeWindow(obt_display, self->desk,
+-                  ob_rr_theme->button_size, ob_rr_theme->button_size);
++                  ob_rr_theme->button_width, ob_rr_theme->button_size);
+     XResizeWindow(obt_display, self->shade,
+-                  ob_rr_theme->button_size, ob_rr_theme->button_size);
++                  ob_rr_theme->button_width, ob_rr_theme->button_size);
+     XResizeWindow(obt_display, self->tltresize,
+                   ob_rr_theme->grip_width, ob_rr_theme->paddingy + 1);
+     XResizeWindow(obt_display, self->trtresize,
+@@ -1182,7 +1182,9 @@ static void layout_title(ObFrame *self)
+     gchar *lc;
+     gint i;
+ 
+-    const gint bwidth = ob_rr_theme->button_size + ob_rr_theme->paddingx + 1;
++    const gint bwidth = ob_rr_theme->button_width + ob_rr_theme->paddingx + 1;
++    /* the window icon stays square (and 2px bigger than the buttons are tall) */
++    const gint iwidth = ob_rr_theme->button_size + ob_rr_theme->paddingx + 1;
+     /* position of the leftmost button */
+     const gint left = ob_rr_theme->paddingx + 1;
+     /* position of the rightmost button */
+@@ -1225,7 +1227,7 @@ static void layout_title(ObFrame *self)
+             } else if (*lc == 'N') {
+                 if (firstcon) *firstcon = OB_FRAME_CONTEXT_ICON;
+                 /* icon is bigger than buttons */
+-                place_button(self, lc, bwidth + 2, left, i, &x, &self->icon_on, &self->icon_x);
++                place_button(self, lc, iwidth + 2, left, i, &x, &self->icon_on, &self->icon_x);
+             } else if (*lc == 'D') {
+                 if (firstcon) *firstcon = OB_FRAME_CONTEXT_ALLDESKTOPS;
+                 place_button(self, lc, bwidth, left, i, &x, &self->desk_on, &self->desk_x);
+@@ -1452,14 +1454,14 @@ ObFrameContext frame_context(ObClient *client, Window win, gint x, gint y)
+             ob_rr_theme->button_size)
+         {
+             if (fx < (self->bwidth + ob_rr_theme->paddingx + 1 +
+-                      ob_rr_theme->button_size))
++                      ob_rr_theme->button_width))
+             {
+                 if (self->leftmost != OB_FRAME_CONTEXT_NONE)
+                     return self->leftmost;
+             }
+             else if (fx >= (self->area.width -
+                             (self->bwidth + ob_rr_theme->paddingx + 1 +
+-                             ob_rr_theme->button_size)))
++                             ob_rr_theme->button_width)))
+             {
+                 if (self->rightmost != OB_FRAME_CONTEXT_NONE)
+                     return self->rightmost;
+diff --git a/openbox/framerender.c b/openbox/framerender.c
+index 094d596..d6a345e 100644
+--- a/openbox/framerender.c
++++ b/openbox/framerender.c
+@@ -381,32 +381,32 @@ static void framerender_icon(ObFrame *self, RrAppearance *a)
+ static void framerender_max(ObFrame *self, RrAppearance *a)
+ {
+     if (!self->max_on) return;
+-    RrPaint(a, self->max, ob_rr_theme->button_size, ob_rr_theme->button_size);
++    RrPaint(a, self->max, ob_rr_theme->button_width, ob_rr_theme->button_size);
+ }
+ 
+ static void framerender_iconify(ObFrame *self, RrAppearance *a)
+ {
+     if (!self->iconify_on) return;
+     RrPaint(a, self->iconify,
+-            ob_rr_theme->button_size, ob_rr_theme->button_size);
++            ob_rr_theme->button_width, ob_rr_theme->button_size);
+ }
+ 
+ static void framerender_desk(ObFrame *self, RrAppearance *a)
+ {
+     if (!self->desk_on) return;
+-    RrPaint(a, self->desk, ob_rr_theme->button_size, ob_rr_theme->button_size);
++    RrPaint(a, self->desk, ob_rr_theme->button_width, ob_rr_theme->button_size);
+ }
+ 
+ static void framerender_shade(ObFrame *self, RrAppearance *a)
+ {
+     if (!self->shade_on) return;
+     RrPaint(a, self->shade,
+-            ob_rr_theme->button_size, ob_rr_theme->button_size);
++            ob_rr_theme->button_width, ob_rr_theme->button_size);
+ }
+ 
+ static void framerender_close(ObFrame *self, RrAppearance *a)
+ {
+     if (!self->close_on) return;
+     RrPaint(a, self->close,
+-            ob_rr_theme->button_size, ob_rr_theme->button_size);
++            ob_rr_theme->button_width, ob_rr_theme->button_size);
+ }

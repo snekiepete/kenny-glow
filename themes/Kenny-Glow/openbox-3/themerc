@@ -7,6 +7,9 @@ kennyde.glow.color: #3fd8ff
 border.width: 1
 padding.width: 6
 padding.height: 4
+# wider glass keys - needs Openbox with the window.button.width patch (openbox-kenny);
+# stock Openbox ignores this line and keeps the keys square
+window.button.width: 30
 window.handle.width: 0
 window.client.padding.width: 0
 window.client.padding.height: 0

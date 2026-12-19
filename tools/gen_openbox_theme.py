@@ -24,6 +24,9 @@ kennyde.glow.color: {CYAN}
 border.width: 1
 padding.width: 6
 padding.height: 4
+# wider glass keys - needs Openbox with the window.button.width patch (openbox-kenny);
+# stock Openbox ignores this line and keeps the keys square
+window.button.width: 30
 window.handle.width: 0
 window.client.padding.width: 0
 window.client.padding.height: 0
@@ -294,13 +297,21 @@ def box(x, y, cx, cy, h, t):
     return h - t <= m <= h
 
 
+def _restore(px, py):
+    """'Restore' symbol on the 11 px pixel grid: a front window (2 px frame, thick top)
+    over the top-right outline of a back window."""
+    i, j = int(px), int(py)
+    front = 1 <= i <= 7 and 3 <= j <= 9 and not (3 <= i <= 5 and 5 <= j <= 7)
+    back = (3 <= i <= 9 and 1 <= j <= 2) or (8 <= i <= 9 and 1 <= j <= 7)
+    return front or (back and not (0 <= i <= 8 and 3 <= j <= 10))
+
+
 W = 0.19  # symbol stroke half-width (about 2 px at 11 px)
 GLYPHS = {
     "close": lambda x, y: seg(x, y, -.78, -.78, .78, .78, W) or seg(x, y, .78, -.78, -.78, .78, W),
     "iconify": lambda x, y: seg(x, y, -.8, .62, .8, .62, W),
     "max": lambda x, y: box(x, y, 0, 0, .86, .34) or (abs(x) <= .86 and -.86 <= y <= -.42),
-    "max_toggled": lambda x, y: (box(x, y, -.2, .2, .62, .3)
-                                 or seg(x, y, -.2, -.86, .86, -.86, W * .8) or seg(x, y, .86, -.86, .86, .2, W * .8)),
+    "max_toggled": lambda x, y: _restore((x + 1) * 5 + 0.5, (y + 1) * 5 + 0.5),
     "desk": lambda x, y: math.hypot(x, y) <= .45,
     "desk_toggled": lambda x, y: .4 <= math.hypot(x, y) <= .78,
     "shade": lambda x, y: seg(x, y, -.8, -.45, .8, -.45, W),
