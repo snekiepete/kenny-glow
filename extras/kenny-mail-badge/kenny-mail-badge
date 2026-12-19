@@ -9,12 +9,25 @@ Thunderbird (or clicking its launcher) clears the badge. Mail you read elsewhere
   kenny-mail-badge            run (started at login from ~/.config/autostart)
   kenny-mail-badge --status   print each account's new and total unread count
   kenny-mail-badge --reset    clear the badge now (as if you had looked)
+  kenny-mail-badge --add-outlook you@outlook.com     sign in an Outlook.com / Hotmail mailbox
+  kenny-mail-badge --remove-outlook you@outlook.com  forget it again
+
+Outlook.com mailboxes are signed in separately (GNOME Online Accounts' Microsoft account has no
+mail access), using Thunderbird's public Microsoft app registration, with the sign-in kept in the
+keyring.
 """
-import fcntl, imaplib, json, os, re, signal, subprocess, sys, threading, time
+import base64, fcntl, hashlib, imaplib, json, os, re, secrets, signal, subprocess, sys, threading, time
+import urllib.parse, urllib.request
 
 import gi
 gi.require_version("Goa", "1.0")
-from gi.repository import Gio, GLib, Goa
+gi.require_version("Secret", "1")
+from gi.repository import Gio, GLib, Goa, Secret
+try:
+    gi.require_version("GLibUnix", "2.0")
+    from gi.repository import GLibUnix
+except (ValueError, ImportError):
+    GLibUnix = None
 
 sys.path.insert(0, os.path.expanduser("~/.local/lib/kenny-glow"))
 import kenny_badge as kb  # noqa: E402
@@ -29,6 +42,17 @@ DOCK_PATH = "/org/cairodock/CairoDock"
 STATE_DIR = os.path.expanduser("~/.local/state/kenny-mail-badge")
 CACHE_DIR = os.path.expanduser("~/.cache/kenny-mail-badge")
 STATE = os.path.join(STATE_DIR, "state.json")
+OUTLOOK_LIST = os.path.expanduser("~/.config/kenny-mail-badge/outlook.json")
+
+# Outlook.com: Thunderbird's public (no secret) Microsoft app registration
+MS_CLIENT = "9e5f94bc-e8a4-4e73-b8be-63364c29d753"
+MS_REDIRECT = "https://localhost"
+MS_SCOPE = "https://outlook.office.com/IMAP.AccessAsUser.All offline_access"
+MS_AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
+MS_TOKEN = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+MS_IMAP = "outlook.office365.com"
+SECRET_SCHEMA = Secret.Schema.new("org.kenny.MailBadge", Secret.SchemaFlags.NONE,
+                                  {"account": Secret.SchemaAttributeType.STRING})
 
 
 def log(*a):
@@ -49,32 +73,99 @@ def short_name(acct):
     return who
 
 
-def connect(obj):
-    """An IMAP connection logged in to this account, or None if it has no mail server."""
-    acct, mail = obj.get_account(), obj.get_mail()
-    if acct.props.mail_disabled or mail is None or not mail.props.imap_host:
-        return None
-    host, _, port = mail.props.imap_host.partition(":")
-    if mail.props.imap_use_ssl:
-        im = imaplib.IMAP4_SSL(host, int(port or 993), timeout=30)
-    else:
-        im = imaplib.IMAP4(host, int(port or 143), timeout=30)
-        if mail.props.imap_use_tls:
-            im.starttls()
-    user = mail.props.imap_user_name
-    if obj.get_oauth2_based():
-        token = obj.get_oauth2_based().call_get_access_token_sync(None)[0]
-        im.authenticate("XOAUTH2", lambda _: f"user={user}\1auth=Bearer {token}\1\1".encode())
-    else:
-        im.login(user, obj.get_password_based().call_get_password_sync("imap-password", None))
-    return im
+def xoauth2(im, user, token):
+    im.authenticate("XOAUTH2", lambda _: f"user={user}\1auth=Bearer {token}\1\1".encode())
 
 
-def check(obj, state, reset):
-    """(name, new, unread) for one account; updates state[key]. Raises on network/sign-in errors."""
-    acct = obj.get_account()
-    key = f"{acct.props.provider_type}:{acct.props.identity}"
-    im = connect(obj)
+class GoaSource:
+    """A mailbox set up in GNOME Online Accounts."""
+    def __init__(self, obj):
+        self.obj = obj
+        acct = obj.get_account()
+        self.ident = acct.props.presentation_identity or acct.props.identity
+        self.key = f"{acct.props.provider_type}:{acct.props.identity}"
+        self.name = short_name(acct)
+
+    def connect(self):
+        acct, mail = self.obj.get_account(), self.obj.get_mail()
+        if acct.props.mail_disabled or mail is None or not mail.props.imap_host:
+            return None
+        host, _, port = mail.props.imap_host.partition(":")
+        if mail.props.imap_use_ssl:
+            im = imaplib.IMAP4_SSL(host, int(port or 993), timeout=30)
+        else:
+            im = imaplib.IMAP4(host, int(port or 143), timeout=30)
+            if mail.props.imap_use_tls:
+                im.starttls()
+        user = mail.props.imap_user_name
+        if self.obj.get_oauth2_based():
+            xoauth2(im, user, self.obj.get_oauth2_based().call_get_access_token_sync(None)[0])
+        else:
+            im.login(user, self.obj.get_password_based().call_get_password_sync("imap-password", None))
+        return im
+
+
+def ms_token(form):
+    data = urllib.parse.urlencode(dict(form, client_id=MS_CLIENT, scope=MS_SCOPE)).encode()
+    req = urllib.request.Request(MS_TOKEN, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Microsoft sign-in refused: {e.read().decode(errors='replace')[:300]}")
+
+
+def keyring_get(email):
+    return Secret.password_lookup_sync(SECRET_SCHEMA, {"account": email}, None)
+
+
+def keyring_set(email, refresh):
+    Secret.password_store_sync(SECRET_SCHEMA, {"account": email}, Secret.COLLECTION_DEFAULT,
+                               f"Kenny mail badge: {email}", refresh, None)
+
+
+class OutlookSource:
+    """An Outlook.com / Hotmail mailbox signed in with kenny-mail-badge --add-outlook."""
+    def __init__(self, email):
+        self.ident = email
+        self.key = f"outlook:{email}"
+        self.name = "Outlook"
+
+    def connect(self):
+        refresh = keyring_get(self.ident)
+        if not refresh:
+            raise RuntimeError(f"not signed in; run: kenny-mail-badge --add-outlook {self.ident}")
+        tok = ms_token({"grant_type": "refresh_token", "refresh_token": refresh})
+        if tok.get("refresh_token") and tok["refresh_token"] != refresh:
+            keyring_set(self.ident, tok["refresh_token"])
+        im = imaplib.IMAP4_SSL(MS_IMAP, 993, timeout=30)
+        xoauth2(im, self.ident, tok["access_token"])
+        return im
+
+
+def outlook_list():
+    try:
+        with open(OUTLOOK_LIST) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return []
+
+
+def save_outlook_list(emails):
+    os.makedirs(os.path.dirname(OUTLOOK_LIST), exist_ok=True)
+    with open(OUTLOOK_LIST, "w") as fh:
+        json.dump(sorted(set(emails)), fh, indent=1)
+
+
+def sources():
+    out = [GoaSource(o) for o in Goa.Client.new_sync(None).get_accounts()]
+    return out + [OutlookSource(e) for e in outlook_list()]
+
+
+def check(src, state, reset):
+    """(name, new, unread) for one mailbox; updates state[src.key]. Raises on network/sign-in errors."""
+    key = src.key
+    im = src.connect()
     if im is None:
         return None
     try:
@@ -91,7 +182,7 @@ def check(obj, state, reset):
             typ, data = im.uid("SEARCH", None, f"UNSEEN UID {st['base']}:*")
             # "n:*" always includes the newest message, even if it is older than n
             new = sum(1 for u in (data[0] or b"").split() if int(u) >= st["base"])
-        return short_name(acct), new, unread
+        return src.name, new, unread
     finally:
         try:
             im.logout()
@@ -113,10 +204,6 @@ def save_state(state):
     with open(tmp, "w") as fh:
         json.dump(state, fh, indent=1)
     os.replace(tmp, STATE)
-
-
-def accounts():
-    return Goa.Client.new_sync(None).get_accounts()
 
 
 # ---------- the badge on the dock ----------
@@ -201,7 +288,12 @@ class App:
         self.lock = threading.Lock()
         threading.Thread(target=self._worker, daemon=True).start()
         GLib.timeout_add_seconds(FOCUS_SECONDS, self._watch_focus)
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self._on_reset_signal)
+        if GLibUnix is not None:
+            add = lambda sig, fn: GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, sig, fn)  # noqa: E731
+        else:
+            add = lambda sig, fn: GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, fn)  # noqa: E731
+        add(signal.SIGUSR1, self._on_reset_signal)                       # --reset
+        add(signal.SIGUSR2, lambda: (self.wake.set(), True)[1])          # check now
 
     def reset(self):
         self.reset_wanted = True
@@ -225,17 +317,17 @@ class App:
             reset, self.reset_wanted = self.reset_wanted or self.tb_was_active, False
             total, seen = 0, set()
             try:
-                objs = accounts()
+                srcs = sources()
             except GLib.Error as e:
                 log("online accounts:", e.message)
-                objs = []
-            for obj in objs:
-                key = f"{obj.get_account().props.provider_type}:{obj.get_account().props.identity}"
+                srcs = [OutlookSource(e) for e in outlook_list()]
+            for src in srcs:
+                key = src.key
                 seen.add(key)
                 try:
-                    r = check(obj, self.state, reset)
+                    r = check(src, self.state, reset)
                 except Exception as e:  # offline, sign-in expired, server hiccup: keep the last count
-                    log(obj.get_account().props.presentation_identity, "error:", e)
+                    log(src.ident, "error:", e)
                     r = None
                     total += self.state.get(key, {}).get("last_new", 0)
                 if r:
@@ -254,19 +346,57 @@ class App:
 
 def status():
     state = load_state()
-    for obj in accounts():
-        acct = obj.get_account()
+    for src in sources():
         try:
-            r = check(obj, dict(state), False)
-            print(f"{acct.props.presentation_identity}: " +
-                  (f"{r[1]} new, {r[2]} unread in Inbox" if r else "no mail server (skipped)"))
+            r = check(src, dict(state), False)
+            print(f"{src.ident}: " + (f"{r[1]} new, {r[2]} unread in Inbox" if r else "no mail server (skipped)"))
         except Exception as e:
-            print(f"{acct.props.presentation_identity}: error: {e}")
+            print(f"{src.ident}: error: {e}")
+
+
+def add_outlook(email):
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    url = MS_AUTH + "?" + urllib.parse.urlencode({
+        "client_id": MS_CLIENT, "response_type": "code", "redirect_uri": MS_REDIRECT, "scope": MS_SCOPE,
+        "login_hint": email, "code_challenge": challenge, "code_challenge_method": "S256", "prompt": "select_account"})
+    print("A browser window will open for the Microsoft sign-in. If it doesn't, open this address:\n")
+    print(url + "\n")
+    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Sign in and approve. The browser then ends on a page that won't load, with an address")
+    print("starting https://localhost/?code= ... Copy that whole address and paste it here.\n")
+    back = input("Address: ").strip()
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(back).query)
+    if "code" not in q:
+        print("That address has no code in it:", q.get("error_description", ["(nothing)"])[0])
+        return 1
+    tok = ms_token({"grant_type": "authorization_code", "code": q["code"][0], "redirect_uri": MS_REDIRECT,
+                    "code_verifier": verifier})
+    keyring_set(email, tok["refresh_token"])
+    save_outlook_list(outlook_list() + [email])
+    src = OutlookSource(email)
+    r = check(src, {}, False)
+    print(f"Signed in. {email}: {r[2]} unread in Inbox.")
+    subprocess.run(["pkill", "-USR2", "-f", "bin/kenny-mail-badge$"])   # make the running badge check now
+    return 0
+
+
+def remove_outlook(email):
+    Secret.password_clear_sync(SECRET_SCHEMA, {"account": email}, None)
+    save_outlook_list([e for e in outlook_list() if e != email])
+    print("Removed", email)
 
 
 def main():
     if "--status" in sys.argv:
         return status()
+    for flag, fn in (("--add-outlook", add_outlook), ("--remove-outlook", remove_outlook)):
+        if flag in sys.argv:
+            i = sys.argv.index(flag)
+            if i + 1 >= len(sys.argv):
+                print(f"usage: kenny-mail-badge {flag} you@outlook.com")
+                return 2
+            return fn(sys.argv[i + 1].strip().lower())
     if "--reset" in sys.argv:
         return subprocess.run(["pkill", "-USR1", "-f", "kenny-mail-badge$"]).returncode
     os.makedirs(CACHE_DIR, exist_ok=True)
