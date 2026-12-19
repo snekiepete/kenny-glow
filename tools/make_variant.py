@@ -333,7 +333,14 @@ def main():
                 elif f.endswith(".png"):
                     d = os.path.join(dst_theme, rel)
                     os.makedirs(os.path.dirname(d), exist_ok=True)
-                    ok = shift.png(p, d)
+                    art_override = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', suffix.lower(), f)
+                    if os.path.exists(art_override):    # hand-tuned art for this variant: resize, don't recolour
+                        from PIL import Image
+                        size = Image.open(p).size
+                        Image.open(art_override).convert('RGBA').resize(size, Image.LANCZOS).save(d, format='PNG')
+                        ok = True
+                    else:
+                        ok = shift.png(p, d)
                     if ok is None:
                         no_png = True
                     elif ok:
