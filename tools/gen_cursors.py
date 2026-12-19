@@ -4,7 +4,7 @@
 Usage: gen_cursors.py OUTDIR [cyan|denim]
   writes OUTDIR/Kenny-Glow-Cursors (cyan) or OUTDIR/Kenny-Glow-Denim-Cursors (denim):
   index.theme, cursor.theme and cursors/ (Xcursor files plus the usual alias links).
-Sizes 24, 32, 48 and 64. Needs rsvg-convert, python-pillow and python-numpy.
+Sizes 24 to 96 in 8 px steps (every step of the cursor size setting). Needs rsvg-convert, python-pillow and python-numpy.
 The Arch A artwork is art/arch-a.png and art/arch-a-outline.png (outline = same frame, padded 36 px).
 """
 import base64, io, math, os, shutil, struct, subprocess, sys, tempfile
@@ -14,7 +14,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = os.path.join(HERE, "..", "art")
-SIZES = (24, 32, 48, 64)
+SIZES = (24, 32, 40, 48, 56, 64, 72, 80, 96)   # every step of the size setting (8 px)
 G = 64                                  # design grid
 CYAN = ("#5ef2ff", "#2f7bff", "#3fd8ff", "#c4f9ff")
 RED = ("#ff8a96", "#e02a3d", "#ff4d5e", "#ffd0d8")
