@@ -5,13 +5,12 @@ any later version. See `LICENSE`.
 
 ## Icons for third-party apps
 
-### firefox.png (`Kenny-Glow/256x256/apps/firefox.png`)
-- Original artwork by Jeff Peterson (snekiepete): a pup running around the Earth.
-- License: GPL-3.0-or-later, like the rest of Kenny Glow.
+### firefox.png (`Kenny-Glow/<size>/apps/firefox.png`, 16-512 px)
+- Jeff Peterson's own artwork: a silver fox wrapped around a world globe, in Kenny Glow colours
+  (source: `art/firefox-fox.png`). Continents drawn from Natural Earth data (public domain).
 
-It is used as the icon for the Firefox web browser. Firefox and the Firefox logo are
-trademarks of the Mozilla Foundation in the U.S. and other countries. Kenny Glow is not
-affiliated with or endorsed by Mozilla.
+Firefox is a trademark of the Mozilla Foundation in the U.S. and other countries. This icon is used
+only to mark the Firefox launcher; Kenny Glow is not affiliated with or endorsed by Mozilla.
 
 ## Arch-Update tray icons
 
