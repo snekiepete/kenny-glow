@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Kenny Glow
+Description=Kenny Glow: the KennyDE wallpaper with a glowing streak sweeping along the horizon
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/kenny-glow
+ScriptFile=/usr/share/plymouth/themes/kenny-glow/kenny-glow.script
