@@ -26,3 +26,11 @@ only to mark the Firefox launcher; Kenny Glow is not affiliated with or endorsed
 
 Thunderbird is a trademark of the Mozilla Foundation in the U.S. and other countries. This icon is used
 only to mark the Thunderbird launcher; Kenny Glow is not affiliated with or endorsed by Mozilla.
+
+### nvidia-settings.png (`Kenny-Glow/<size>/apps/nvidia-settings.png`, 16-512 px)
+- Jeff Peterson's own glowing restyle of the NVIDIA logo, outer glow cleaned up
+  (source: `art/nvidia-settings.png`).
+
+NVIDIA and the NVIDIA logo are trademarks of NVIDIA Corporation in the U.S. and other countries.
+This icon is used only to mark the NVIDIA Settings launcher; Kenny Glow is not affiliated with or
+endorsed by NVIDIA.
