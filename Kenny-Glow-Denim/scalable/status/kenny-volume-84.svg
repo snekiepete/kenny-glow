@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128"><g transform="translate(-6 0)">
+  <defs>
+    <radialGradient id="gbody" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#3b5176"/>
+      <stop offset="0.55" stop-color="#1e2a42"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
+    <linearGradient id="grim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cfe2fb"/>
+      <stop offset="0.18" stop-color="#5f9ff2"/>
+      <stop offset="0.4" stop-color="#103c84"/>
+      <stop offset="0.55" stop-color="#a7caf8"/>
+      <stop offset="0.75" stop-color="#1550b0"/>
+      <stop offset="1" stop-color="#0d306a"/>
+    </linearGradient>
+    <linearGradient id="gunderglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#3d82e6" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#3d82e6" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#3d82e6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#97c1f7"/>
+      <stop offset="0.35" stop-color="#5f9ff2"/>
+      <stop offset="1" stop-color="#1550b0"/>
+    </linearGradient>
+    <linearGradient id="ggloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gglosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="gsofter" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="gdrop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <path d="M24.40 103.60 A56 56 0 1 1 103.60 103.60" fill="none" stroke="#353c4d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M24.40 103.60 A56 56 0 1 1 119.31 55.24" fill="none" stroke="#3d82e6" stroke-width="9" stroke-linecap="round" opacity="0.55" filter="url(#gsofter)"/>
+  <path d="M24.40 103.60 A56 56 0 1 1 119.31 55.24" fill="none" stroke="url(#glit)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M24.40 103.60 A56 56 0 1 1 119.31 55.24" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M30 52 H44 L64 34 V94 L44 76 H30 a4 4 0 0 1 -4 -4 V56 a4 4 0 0 1 4 -4 Z" fill="none" stroke="#3d82e6" stroke-width="7" opacity="0.45" filter="url(#gsoft)"/>
+  <path d="M30 52 H44 L64 34 V94 L44 76 H30 a4 4 0 0 1 -4 -4 V56 a4 4 0 0 1 4 -4 Z" fill="url(#gbody)" stroke="url(#grim)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M44 56 V72" stroke="#cfe2fb" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <g transform="translate(6 0)">
+  <path d="M72.49 55.51 A12 12 0 0 1 72.49 72.49" fill="none" stroke="#3d82e6" stroke-width="9" stroke-linecap="round" opacity="0.6" filter="url(#gsofter)"/>
+  <path d="M72.49 55.51 A12 12 0 0 1 72.49 72.49" fill="none" stroke="url(#glit)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M72.49 55.51 A12 12 0 0 1 72.49 72.49" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M79.56 48.44 A22 22 0 0 1 79.56 79.56" fill="none" stroke="#3d82e6" stroke-width="9" stroke-linecap="round" opacity="0.6" filter="url(#gsofter)"/>
+  <path d="M79.56 48.44 A22 22 0 0 1 79.56 79.56" fill="none" stroke="url(#glit)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M79.56 48.44 A22 22 0 0 1 79.56 79.56" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M86.63 41.37 A32 32 0 0 1 86.63 86.63" fill="none" stroke="#3d82e6" stroke-width="9" stroke-linecap="round" opacity="0.6" filter="url(#gsofter)"/>
+  <path d="M86.63 41.37 A32 32 0 0 1 86.63 86.63" fill="none" stroke="url(#glit)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M86.63 41.37 A32 32 0 0 1 86.63 86.63" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+</g><defs><radialGradient id="kb-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0.62" stop-color="#5f9ff2" stop-opacity="0.55"/><stop offset="1" stop-color="#5f9ff2" stop-opacity="0"/></radialGradient><linearGradient id="kb-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#0c0f16"/></linearGradient><linearGradient id="kb-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.52" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="kb-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#5f9ff2"/><stop offset="1" stop-color="#1550b0"/></linearGradient><linearGradient id="kb-bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset="0.5" stop-color="#ffe94d"/><stop offset="1" stop-color="#ffb000"/></linearGradient><linearGradient id="kb-nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f04a"/><stop offset="0.5" stop-color="#76b900"/><stop offset="1" stop-color="#4f8000"/></linearGradient></defs><g transform="translate(97 97) scale(1.2174) translate(-100 -100)"><circle cx="100" cy="100" r="31.1" fill="url(#kb-glow)"/><circle cx="100" cy="100" r="25.2" fill="#05070b"/><circle cx="100" cy="100" r="23" fill="url(#kb-body)"/><circle cx="100" cy="100" r="23" fill="url(#kb-gloss)"/><circle cx="100" cy="100" r="21.4" fill="none" stroke="url(#kb-rim)" stroke-width="3.1"/><text x="100" y="107.6" font-family="DejaVu Sans, Sans" font-weight="bold" font-size="21" text-anchor="middle" fill="none" stroke="#05070b" stroke-width="3.2" stroke-linejoin="round">84</text><text x="100" y="107.6" font-family="DejaVu Sans, Sans" font-weight="bold" font-size="21" text-anchor="middle" fill="#ffffff">84</text></g></svg>
