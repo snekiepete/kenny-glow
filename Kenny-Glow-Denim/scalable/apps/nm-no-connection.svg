@@ -2,17 +2,17 @@
   <g transform="translate(64 64) scale(0.9) translate(-64 -64)">
   <defs>
     <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
-      <stop offset="0" stop-color="#2e3642"/>
-      <stop offset="0.55" stop-color="#191e28"/>
-      <stop offset="1" stop-color="#080b0f"/>
+      <stop offset="0" stop-color="#323a47"/>
+      <stop offset="0.55" stop-color="#252c3a"/>
+      <stop offset="1" stop-color="#0c0f16"/>
     </radialGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#dcdfe4"/>
       <stop offset="0.18" stop-color="#798293"/>
-      <stop offset="0.4" stop-color="#30353f"/>
+      <stop offset="0.4" stop-color="#383e49"/>
       <stop offset="0.55" stop-color="#bfc4ce"/>
       <stop offset="0.75" stop-color="#3e4552"/>
-      <stop offset="1" stop-color="#252a31"/>
+      <stop offset="1" stop-color="#323741"/>
     </linearGradient>
     <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
       <stop offset="0" stop-color="#575f6d" stop-opacity="0.5"/>
@@ -39,14 +39,14 @@
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
-  <circle cx="64" cy="88" r="11" fill="#12161c" stroke="#323a46" stroke-width="2.5"/>
+  <circle cx="64" cy="88" r="11" fill="#1b2029" stroke="#323a46" stroke-width="2.5"/>
   <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
-  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#1b2029" stroke-width="10" stroke-linecap="round"/>
   <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
-  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#1b2029" stroke-width="10" stroke-linecap="round"/>
   <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
-  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
-  <line x1="18" y1="112" x2="110" y2="20" stroke="#0d1117" stroke-width="14" stroke-linecap="round"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#1b2029" stroke-width="10" stroke-linecap="round"/>
+  <line x1="18" y1="112" x2="110" y2="20" stroke="#141821" stroke-width="14" stroke-linecap="round"/>
   <line x1="18" y1="112" x2="110" y2="20" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round"/>
   </g>
 </svg>

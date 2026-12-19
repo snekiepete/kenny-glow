@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+  <radialGradient id="o" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#bbd8f4"/><stop offset="0.5" stop-color="#599cf2"/><stop offset="1" stop-color="#1651b0"/></radialGradient></defs>
+  <!-- Kenny Glow badge for grouped windows: two glowing orbs on an orbit -->
+  <ellipse cx="32" cy="32" rx="26" ry="12" fill="none" stroke="#3681e5" stroke-width="2.5" opacity="0.7" transform="rotate(-30 32 32)"/>
+  <circle cx="22" cy="38" r="11" fill="#3681e5" opacity="0.7" filter="url(#g)"/>
+  <circle cx="22" cy="38" r="10" fill="url(#o)"/>
+  <circle cx="45" cy="22" r="8" fill="#3681e5" opacity="0.7" filter="url(#g)"/>
+  <circle cx="45" cy="22" r="7" fill="url(#o)"/>
+</svg>

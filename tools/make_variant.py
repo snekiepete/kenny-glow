@@ -2,6 +2,7 @@
 """Build a colour variant of Kenny Glow, e.g. Kenny-Glow-Denim.
 
 Usage (from the repo root):  python3 tools/make_variant.py denim
+                             python3 tools/make_variant.py denim --dock [SOURCE_DOCK_THEME]
 
 What it makes:
   Kenny-Glow-<Name>/             icon theme that inherits Kenny-Glow; holds only the icons that change
@@ -15,6 +16,14 @@ How:
      variant's hue. SVG colours are rewritten in place; PNGs need python-pillow and python-numpy.
   3. The Openbox theme generator is run the same way as in step 1.
 Icons that don't contain cyan are left out, so they fall through to Kenny-Glow.
+
+With --dock it makes the Cairo-Dock side instead:
+  cairo-dock/clock/Kenny-Glow-<Name>/         clock theme
+  cairo-dock/gauges/Kenny-Glow-<Name>-*/      gauge themes (volume, battery)
+  cairo-dock/theme/Kenny-Glow-<Name>/         full dock theme, made from SOURCE_DOCK_THEME
+                                              (default: cairo-dock/theme/Kenny-Glow): cyan colours
+                                              and images recoloured, and its clock and gauge
+                                              themes pointed at the variant's
 """
 import colorsys, os, re, shutil, subprocess, sys, tempfile
 
@@ -56,16 +65,18 @@ class HueShift:
     def __init__(self, h_light, h_deep, v_light, v_deep):
         self.hl, self.hd, self.vl, self.vd = h_light / 360, h_deep / 360, v_light, v_deep
 
-    def weight(self, h, s):
+    def weight(self, h, s, v=1.0):
+        if v < 0.25:                      # dark glass and backgrounds keep their colour
+            return 0.0
         hd = h * 360
         if hd < 165 or hd > 228:
             return 0.0
         w = min(1.0, (hd - 165) / 7) if hd < 172 else (min(1.0, (228 - hd) / 6) if hd > 222 else 1.0)
-        return w * max(0.0, min(1.0, (s - 0.12) / 0.13))
+        return w * max(0.0, min(1.0, (s - 0.12) / 0.13)) * min(1.0, (v - 0.25) / 0.15)
 
     def rgb(self, r, g, b):
         h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-        w = self.weight(h, s)
+        w = self.weight(h, s, v)
         if w <= 0:
             return r, g, b
         t = max(0.0, min(1.0, (h * 360 - 186) / 32))
@@ -107,7 +118,7 @@ class HueShift:
         dd = np.maximum(d, 1e-6)
         h = np.where(mx == r, ((g - b) / dd) % 6, np.where(mx == g, (b - r) / dd + 2, (r - g) / dd + 4)) * 60
         h = np.where(d > 0, h, 0)
-        w = np.clip((h - 165) / 7, 0, 1) * np.clip((228 - h) / 6, 0, 1) * np.clip((s - 0.12) / 0.13, 0, 1)
+        w = np.clip((h - 165) / 7, 0, 1) * np.clip((228 - h) / 6, 0, 1) * np.clip((s - 0.12) / 0.13, 0, 1) * np.clip((v - 0.25) / 0.15, 0, 1)
         if (w * al).sum() < 0.004 * al.sum() + 1:
             return False
         t = np.clip((h - 186) / 32, 0, 1)
@@ -125,13 +136,114 @@ class HueShift:
         new = np.stack([rr + m, gg + m, bb + m], -1)
         out = rgb + (new - rgb) * w[..., None]
         res = np.concatenate([out, al[..., None]], -1)
-        Image.fromarray((np.clip(res, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(dst)
+        Image.fromarray((np.clip(res, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(dst, format="PNG")
         return True
 
 
+def swapped_tools(repo, cmap, tmp):
+    """A copy of tools/ with the cyan colours swapped for the variant's."""
+    tools = os.path.join(tmp, "tools")
+    shutil.copytree(os.path.join(repo, "tools"), tools, symlinks=True,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    for root, _, files in os.walk(tools):
+        for f in files:
+            if f.endswith((".py", ".scss")):
+                p = os.path.join(root, f)
+                s = open(p).read()
+                n = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: cmap.get(m.group(0).lower(), m.group(0)), s)
+                if n != s:
+                    open(p, "w").write(n)
+    return tools
+
+
+FLOATS = re.compile(r"^(?P<k>[^#=\n]+=)(?P<v>[ \t]*[0-9.]+;[ \t]*[0-9.]+;[ \t]*[0-9.]+(?:;[ \t]*[0-9.]+)?;?)[ \t]*$", re.M)
+
+
+def dock(variant, src):
+    suffix, pal, hl, hd, vl, vd = VARIANTS[variant]
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    name = f"Kenny-Glow-{suffix}"
+    cmap = colour_map(pal)
+    shift = HueShift(hl, hd, vl, vd)
+    cd = os.path.join(repo, "cairo-dock")
+    src = src or os.path.join(cd, "theme", "Kenny-Glow")
+    src = os.path.realpath(src)
+    tmp = tempfile.mkdtemp(prefix="kg-dock-")
+    try:
+        tools = swapped_tools(repo, cmap, tmp)
+        # clock
+        g = os.path.join(tools, "gen_clock_theme.py")
+        if os.path.exists(g):
+            out = os.path.join(cd, "clock", name)
+            shutil.rmtree(out, ignore_errors=True)
+            subprocess.run([sys.executable, g, out], check=True, capture_output=True)
+            print(f"  clock theme: cairo-dock/clock/{name}")
+        # gauges: Kenny-Glow-Volume -> Kenny-Glow-<Name>-Volume
+        g = os.path.join(tools, "gen_dock_gauges.py")
+        if os.path.exists(g):
+            out = os.path.join(tmp, "gauges-out")
+            subprocess.run([sys.executable, g, out], check=True, capture_output=True)
+            for d in sorted(os.listdir(os.path.join(out, "gauges"))):
+                nd = d.replace("Kenny-Glow", name, 1)
+                dst = os.path.join(cd, "gauges", nd)
+                shutil.rmtree(dst, ignore_errors=True)
+                shutil.copytree(os.path.join(out, "gauges", d), dst)
+                x = os.path.join(dst, "theme.xml")
+                t = open(x).read().replace("<name>Kenny Glow ", f"<name>Kenny Glow {suffix} ")
+                open(x, "w").write(t)
+                print(f"  gauge theme: cairo-dock/gauges/{nd}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # the dock theme
+    dst = os.path.join(cd, "theme", name)
+    shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(src, dst, symlinks=False, ignore=shutil.ignore_patterns("*.bak", "*~"))
+    n_col = n_img = 0
+    ref = re.compile(r"Kenny-Glow(?!-" + suffix + r")(?=$|[;\s\n]|-Volume|-Battery)", re.M)
+
+    def floats(m):
+        nonlocal n_col
+        parts = [x.strip() for x in m.group("v").strip().rstrip(";").split(";")]
+        r, g, b = (max(0.0, min(1.0, float(x))) for x in parts[:3])
+        nr, ng, nb = shift.rgb(round(r * 255), round(g * 255), round(b * 255))
+        if (nr, ng, nb) == (round(r * 255), round(g * 255), round(b * 255)):
+            return m.group(0)
+        n_col += 1
+        new = [f"{nr / 255:.3f}", f"{ng / 255:.3f}", f"{nb / 255:.3f}"] + parts[3:]
+        return m.group("k") + ";".join(new) + ";"
+    for root, _, files in os.walk(dst):
+        for f in files:
+            p = os.path.join(root, f)
+            if f.endswith((".conf", ".desktop")) or f == "readme":
+                t = open(p, encoding="utf-8", errors="surrogateescape").read()
+                n = FLOATS.sub(floats, t)
+                n = ref.sub(name, n)
+                if f == "readme":
+                    n = n.replace("Kenny Glow", f"Kenny Glow {suffix}", 1)
+                if n != t:
+                    open(p, "w", encoding="utf-8", errors="surrogateescape").write(n)
+            elif f.endswith(".svg"):
+                t = open(p, encoding="utf-8", errors="surrogateescape").read()
+                n = shift.svg(t)
+                if n != t:
+                    open(p, "w", encoding="utf-8", errors="surrogateescape").write(n)
+                    n_img += 1
+            elif f.endswith(".png") or f == "preview":
+                if shift.png(p, p + ".new"):
+                    os.replace(p + ".new", p)
+                    n_img += 1
+                elif os.path.exists(p + ".new"):
+                    os.remove(p + ".new")
+    print(f"  dock theme: cairo-dock/theme/{name} ({n_col} colours, {n_img} images recoloured)")
+
+
 def main():
+    if len(sys.argv) >= 3 and sys.argv[2] == "--dock" and sys.argv[1] in VARIANTS:
+        dock(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 else None)
+        return
     if len(sys.argv) != 2 or sys.argv[1] not in VARIANTS:
-        sys.exit("usage: make_variant.py {" + ",".join(VARIANTS) + "}")
+        sys.exit("usage: make_variant.py {" + ",".join(VARIANTS) + "} [--dock [SOURCE_DOCK_THEME]]")
     suffix, pal, hl, hd, vl, vd = VARIANTS[sys.argv[1]]
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     src_theme = os.path.join(repo, "Kenny-Glow")
@@ -167,17 +279,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="kg-variant-")
     try:
         # 1. generators with the palette swapped
-        tools = os.path.join(tmp, "tools")
-        shutil.copytree(os.path.join(repo, "tools"), tools, symlinks=True,
-                        ignore=shutil.ignore_patterns("__pycache__"))
-        for root, _, files in os.walk(tools):
-            for f in files:
-                if f.endswith((".py", ".scss")):
-                    p = os.path.join(root, f)
-                    s = open(p).read()
-                    n = re.sub(r"#[0-9a-fA-F]{6}\b", lambda m: cmap.get(m.group(0).lower(), m.group(0)), s)
-                    if n != s:
-                        open(p, "w").write(n)
+        tools = swapped_tools(repo, cmap, tmp)
         gens = sorted(f for f in os.listdir(tools) if f.startswith("gen_") and f.endswith(".py") and f not in SKIP_GENS)
         n_gen = 0
         for g in gens:

@@ -1,0 +1,19 @@
+<gauge>
+	<name>Kenny Glow Denim Battery</name>
+	<version>3</version>
+	<author>Kenny Glow</author>
+	<indicator type="images">
+		<file>0.svg</file>
+		<file>1.svg</file>
+		<file>2.svg</file>
+		<file>3.svg</file>
+		<file>4.svg</file>
+		<file>5.svg</file>
+		<file>6.svg</file>
+		<file>7.svg</file>
+		<file>8.svg</file>
+		<file>9.svg</file>
+		<file>10.svg</file>
+		<file type="undef-value">undef.svg</file>
+	</indicator>
+</gauge>

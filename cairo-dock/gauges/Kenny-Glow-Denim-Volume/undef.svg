@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#654558"/>
+      <stop offset="0.55" stop-color="#3a2637"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffdce0"/>
+      <stop offset="0.18" stop-color="#ff8a96"/>
+      <stop offset="0.4" stop-color="#bf2240"/>
+      <stop offset="0.55" stop-color="#ffbfc5"/>
+      <stop offset="0.75" stop-color="#ff2d55"/>
+      <stop offset="1" stop-color="#991b33"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff4d5e" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#ff4d5e" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#ff4d5e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#ffb3bb"/>
+      <stop offset="0.35" stop-color="#ff8a96"/>
+      <stop offset="1" stop-color="#ff2d55"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <path d="M24.40 103.60 A56 56 0 1 1 103.60 103.60" fill="none" stroke="#353c4d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 52 H44 L64 34 V94 L44 76 H30 a4 4 0 0 1 -4 -4 V56 a4 4 0 0 1 4 -4 Z" fill="url(#body)" stroke="#59627a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M78 52 L102 76 M102 52 L78 76" stroke="#ff4d5e" stroke-width="11" stroke-linecap="round" opacity="0.6" filter="url(#softer)"/>
+  <path d="M78 52 L102 76 M102 52 L78 76" stroke="url(#lit)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M78 52 L102 76 M102 52 L78 76" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+</svg>

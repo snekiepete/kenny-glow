@@ -2,8 +2,8 @@
   <defs>
     <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
       <stop offset="0" stop-color="#3b5366"/>
-      <stop offset="0.55" stop-color="#1d2837"/>
-      <stop offset="1" stop-color="#080b0f"/>
+      <stop offset="0.55" stop-color="#1f373a"/>
+      <stop offset="1" stop-color="#0c0f16"/>
     </radialGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ddffec"/>
@@ -43,10 +43,10 @@
   <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#body)"/>
   <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#underglow)"/>
   <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#glosssoft)"/>
-  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#030508" stroke-width="6.5" opacity="0.7"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#05070b" stroke-width="6.5" opacity="0.7"/>
   <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="url(#rim)" stroke-width="4"/>
   <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>
-  <line x1="22" y1="36" x2="106" y2="36" stroke="#272e39" stroke-width="2"/>
+  <line x1="22" y1="36" x2="106" y2="36" stroke="#313846" stroke-width="2"/>
   <circle cx="28" cy="26" r="3.5" fill="#323a46"/>
   <circle cx="39" cy="26" r="3.5" fill="#323a46"/>
   <circle cx="50" cy="26" r="3.5" fill="#323a46"/>
