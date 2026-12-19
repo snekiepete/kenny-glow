@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""ROG Control Center tray icons: the app's official ROG icon, always the same, with a Kenny Glow
-glass graphics card as the badge showing the RTX GPU's power state:
+"""ROG Control Center tray icons: the ROG icon, always the same, with a Kenny Glow glass graphics
+card as the badge showing the RTX GPU's power state:
 
   rog-control-center-gpu-sleeping  - cyan card with a crescent moon (dGPU asleep, saving power)
   rog-control-center-gpu-active    - red card with a lit fan (dGPU in use)
   rog-control-center-gpu-off       - grey card with a slash (dGPU switched off)
 
-The ROG icon is ASUS's artwork, read from the rog-control-center-x11 package on THIS machine;
-the results are git-ignored and never committed. The cards come from gen_rog_icons.py.
+The ROG icon is Jeff's glowing ROG artwork from this theme (256x256/apps/rog-control-center.png),
+falling back to the one the rog-control-center-x11 package installs. The results are git-ignored.
+The cards come from gen_rog_icons.py.
 Run after installing/updating rog-control-center-x11:
   gen_rog_eye_icons.py Kenny-Glow/scalable/apps
 """
@@ -19,7 +20,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_rog_icons  # noqa: E402
 
-BASE = "/usr/share/icons/hicolor/512x512/apps/rog-control-center.png"
+HERE = os.path.dirname(os.path.abspath(__file__))
+THEME_BASE = os.path.join(HERE, "..", "Kenny-Glow", "256x256", "apps", "rog-control-center.png")
+BASE = THEME_BASE if os.path.isfile(THEME_BASE) else "/usr/share/icons/hicolor/512x512/apps/rog-control-center.png"
 NAMES = ("rog-control-center-gpu-sleeping", "rog-control-center-gpu-active", "rog-control-center-gpu-off")
 # the card badge, scaled so it covers about the same area as the round status badges (centre 100,100,
 # radius 23 in the 128 icon); the card's own centre is (66, 62) in its 128 box and it's 96 wide

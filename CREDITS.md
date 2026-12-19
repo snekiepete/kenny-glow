@@ -34,3 +34,10 @@ only to mark the Thunderbird launcher; Kenny Glow is not affiliated with or endo
 NVIDIA and the NVIDIA logo are trademarks of NVIDIA Corporation in the U.S. and other countries.
 This icon is used only to mark the NVIDIA Settings launcher; Kenny Glow is not affiliated with or
 endorsed by NVIDIA.
+
+### rog-control-center.png (`Kenny-Glow/<size>/apps/rog-control-center.png`, 16-512 px)
+- Jeff Peterson's own glowing restyle of the ROG logo, black background made transparent
+  (source: `art/rog-control-center.png`). Also the base of the ROG Control Center tray icons.
+
+ROG and the ROG logo are trademarks of ASUSTeK Computer Inc. This icon is used only to mark
+ROG Control Center; Kenny Glow is not affiliated with or endorsed by ASUS.
