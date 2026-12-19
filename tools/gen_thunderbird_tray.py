@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Kenny Glow tray icons for Thunderbird's SysTray-X add-on (custom icons, 256 px PNG):
   thunderbird-tray.png         no unread mail: the Kenny Glow bird
-  thunderbird-tray-unread.png  unread mail: the bird with an empty Kenny Glow badge (dark glass orb,
-                               cyan rim) in the shared tray badge spot; SysTray-X draws the count in it.
-SysTray-X settings that centre the number in the badge (256 px icon, badge centre 200,200):
-  number colour #ffffff, size 4, alignment "middle center", margins left 144 top 144 right 0 bottom 0.
+  thunderbird-tray-unread.png  unread mail: the bird with a Kenny Glow badge (dark glass orb, cyan rim,
+                               white envelope) in the shared tray badge spot. Turn SysTray-X's number off.
 Usage: gen_thunderbird_tray.py <bird png> <out dir>   (needs python-pillow and rsvg-convert)"""
 import base64, io, os, subprocess, sys
 from PIL import Image
@@ -24,6 +22,10 @@ orb = (f'<circle cx="{cx}" cy="{cy}" r="{r*1.35:.1f}" fill="url(#bglow)"/>'
        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#bbody)"/>'
        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#bgloss)"/>'
        f'<circle cx="{cx}" cy="{cy}" r="{r*0.932:.1f}" fill="none" stroke="url(#brim)" stroke-width="{r*0.135:.1f}"/>')
+# white envelope, outlined in near-black like the Arch-Update check and arrow
+env = (f'M{cx-10} {cy-7} H{cx+10} V{cy+7} H{cx-10} Z M{cx-10} {cy-6} L{cx} {cy+2} L{cx+10} {cy-6}')
+orb += (f'<path d="{env}" fill="none" stroke="#05070b" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round"/>'
+        f'<path d="{env}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>')
 img = f'<image x="0" y="0" width="128" height="128" xlink:href="data:image/png;base64,{b64}"/>'
 def svg(badge):
     return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">'
