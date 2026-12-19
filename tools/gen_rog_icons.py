@@ -59,8 +59,8 @@ def gauge(pal):
             f'  <circle cx="98" cy="98" r="3" fill="#ffffff"/>\n')
 
 
-def build(tray=False):
-    icons = {"rog-control-center": svg(defs(CYAN) + tile(CYAN) + card(CYAN) + gauge(CYAN))}
+def build(tray=False, app=False):
+    icons = {"rog-control-center": svg(defs(CYAN) + tile(CYAN) + card(CYAN) + gauge(CYAN))} if app else {}
     if tray:
         icons.update({
             "rog-control-center-gpu-sleeping": svg(defs(CYAN) + card(CYAN, fan_lit=False) + moon(CYAN)),
@@ -74,7 +74,7 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--tray"]
     out = args[0] if args else "."
     os.makedirs(out, exist_ok=True)
-    icons = build("--tray" in sys.argv)
+    icons = build("--tray" in sys.argv, "--app" in sys.argv)
     for name, data in icons.items():
         with open(os.path.join(out, name + ".svg"), "w") as fh:
             fh.write(data)
