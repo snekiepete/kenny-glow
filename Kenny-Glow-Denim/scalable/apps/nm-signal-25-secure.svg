@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g transform="translate(64 64) scale(0.9) translate(-64 -64)">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#655c53"/>
+      <stop offset="0.55" stop-color="#3a2f34"/>
+      <stop offset="1" stop-color="#080b0f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1d1"/>
+      <stop offset="0.18" stop-color="#ffd166"/>
+      <stop offset="0.4" stop-color="#bf5c2e"/>
+      <stop offset="0.55" stop-color="#ffe6ab"/>
+      <stop offset="0.75" stop-color="#ff7a3d"/>
+      <stop offset="1" stop-color="#994925"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffb347" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#ffb347" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#ffb347" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#ffe19c"/>
+      <stop offset="0.35" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff7a3d"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <circle cx="64" cy="88" r="11" fill="#ffb347" opacity="0.7" filter="url(#softer)"/>
+  <circle cx="64" cy="88" r="11" fill="url(#lit)"/>
+  <circle cx="64" cy="88" r="11" fill="url(#gloss)"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
+  <path d="M40.0 70.0 A34 34 0 0 1 88.0 70.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
+  <path d="M23.0 53.0 A58 58 0 0 1 105.0 53.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#323a46" stroke-width="15" stroke-linecap="round"/>
+  <path d="M6.0 36.0 A82 82 0 0 1 122.0 36.0" fill="none" stroke="#12161c" stroke-width="10" stroke-linecap="round"/>
+  <rect x="74" y="74" width="44" height="44" rx="11" fill="#0d1117" stroke="#0d1117" stroke-width="6"/>
+  <rect x="74" y="74" width="44" height="44" rx="11" fill="#13181f" stroke="url(#rim)" stroke-width="3"/>
+  <path d="M88 93 v-5 a8 8 0 0 1 16 0 v5" fill="none" stroke="#ffe7a8" stroke-width="3.5"/>
+  <rect x="84" y="92" width="24" height="17" rx="3.5" fill="#ffe7a8"/>
+  <circle cx="96" cy="99.5" r="2.6" fill="#13181f"/>
+  </g>
+</svg>

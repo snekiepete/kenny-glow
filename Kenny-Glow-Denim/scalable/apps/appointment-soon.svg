@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="body" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#655c53"/>
+      <stop offset="0.55" stop-color="#3a2f34"/>
+      <stop offset="1" stop-color="#080b0f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1d1"/>
+      <stop offset="0.18" stop-color="#ffd166"/>
+      <stop offset="0.4" stop-color="#bf5c2e"/>
+      <stop offset="0.55" stop-color="#ffe6ab"/>
+      <stop offset="0.75" stop-color="#ff7a3d"/>
+      <stop offset="1" stop-color="#994925"/>
+    </linearGradient>
+    <linearGradient id="underglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffb347" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#ffb347" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#ffb347" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#ffe19c"/>
+      <stop offset="0.35" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff7a3d"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#ffb347" stroke-width="6" opacity="0.45" filter="url(#soft)"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="#000000" opacity="0.45" filter="url(#drop)" transform="translate(0 4)"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#body)"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#underglow)"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="url(#glosssoft)"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#030508" stroke-width="6.5" opacity="0.7"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <rect x="14" y="14" width="100" height="100" rx="22" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="60" cy="62" r="30" fill="none" stroke="#ffb347" stroke-width="8" opacity="0.6" filter="url(#softer)"/>
+  <circle cx="60" cy="62" r="30" fill="#13181f" stroke="url(#lit)" stroke-width="5"/>
+  <circle cx="60" cy="62" r="30" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5" fill="none"/>
+  <line x1="60.0" y1="40.0" x2="60.0" y2="36.0" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="82.0" y1="62.0" x2="86.0" y2="62.0" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="60.0" y1="84.0" x2="60.0" y2="88.0" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="38.0" y1="62.0" x2="34.0" y2="62.0" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 62 V45 M60 62 L72 70" fill="none" stroke="#ffe7a8" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="60" cy="62" r="3.5" fill="#ffe7a8"/>
+  <rect x="74" y="74" width="44" height="44" rx="11" fill="#0d1117" stroke="#0d1117" stroke-width="6"/>
+  <rect x="74" y="74" width="44" height="44" rx="11" fill="#13181f" stroke="#ff6b7a" stroke-width="3"/>
+  <path d="M102.4 90.3 A10 10 0 1 1 89.6 90.3 M96 80 V94" fill="none" stroke="#ff4d6d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#softer)"/>
+  <path d="M102.4 90.3 A10 10 0 1 1 89.6 90.3 M96 80 V94" fill="none" stroke="#ff6b7a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
