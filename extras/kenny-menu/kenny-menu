@@ -36,8 +36,12 @@ SECTIONS = [
      ["GParted", "ROG Control Center", "NVIDIA X Server Settings", "Cairo-Dock"]),
     ("settings", "Settings", "preferences-system",
      ["Desktop Preferences", "Power Manager", "Display", "Mouse and Touchpad", "Keyboard",
-      "Advanced Network Configuration", "Notifications"]),
+      "Advanced Network Configuration", "Notifications", "Online Accounts", "Passwords and Keys"]),
 ]
+# sub-menus inside a section: section id -> [(sub id, menu name, icon, app names)]
+SUBMENUS = {
+    "internet": [("remmina", "Remmina", "org.remmina.Remmina", ["Remmina", "KennyGentoo-PI*"])],
+}
 # where anything new goes, by its first main category
 BY_CATEGORY = {"Network": "internet", "Office": "office", "AudioVideo": "multimedia", "Audio": "multimedia",
                "Video": "multimedia", "Graphics": "multimedia", "Utility": "accessories",
@@ -86,6 +90,7 @@ def main():
         print("Removed: Cairo-Dock's menu is back to the system layout (restart the dock to see it).")
         return
     placed = {sid: [] for sid, *_ in SECTIONS}
+    subplaced = {(sid, sub): [] for sid, subs in SUBMENUS.items() for sub, *_ in subs}
     hidden, names_done = [], set()
     for fid, name, cats in desktop_files():
         if matches(name, HIDE):
@@ -93,6 +98,11 @@ def main():
             continue
         if name in names_done:              # same app listed twice (e.g. two copies of a launcher)
             hidden.append((fid, name + " (duplicate)"))
+            continue
+        sub = next(((s, b) for s, subs in SUBMENUS.items() for b, _, _, pats in subs if matches(name, pats)), None)
+        if sub:
+            subplaced[sub].append((fid, name))
+            names_done.add(name)
             continue
         sid = next((s for s, _, _, pats in SECTIONS if matches(name, pats)), None)
         if not sid:
@@ -110,15 +120,31 @@ def main():
     for sid, title, icon, _ in SECTIONS:
         with open(os.path.join(DIRS, f"kenny-{sid}.directory"), "w") as fh:
             fh.write(f"[Desktop Entry]\nType=Directory\nName={title}\nIcon={icon}\n")
-        xml += ['  <Menu>', f'    <Name>{escape(title)}</Name>', f'    <Directory>kenny-{sid}.directory</Directory>',
-                '    <Include>'] + [f'      <Filename>{escape(fid)}</Filename>' for fid, _ in placed[sid]] + \
+        xml += ['  <Menu>', f'    <Name>{escape(title)}</Name>', f'    <Directory>kenny-{sid}.directory</Directory>']
+        for sub, stitle, sicon, _ in SUBMENUS.get(sid, []):
+            if not subplaced[(sid, sub)]:
+                continue
+            with open(os.path.join(DIRS, f"kenny-{sid}-{sub}.directory"), "w") as fh:
+                fh.write(f"[Desktop Entry]\nType=Directory\nName={stitle}\nIcon={sicon}\n")
+            xml += ['    <Menu>', f'      <Name>{escape(stitle)}</Name>', f'      <Directory>kenny-{sid}-{sub}.directory</Directory>',
+                    '      <Include>'] + [f'        <Filename>{escape(fid)}</Filename>' for fid, _ in subplaced[(sid, sub)]] + \
+                   ['      </Include>']
+            # the app the sub-menu is named after first (Remmina itself), then the rest A-Z
+            first = [fid for fid, n in subplaced[(sid, sub)] if n == stitle]
+            if first:
+                xml += ['      <Layout>', f'        <Filename>{escape(first[0])}</Filename>',
+                        '        <Separator/>', '        <Merge type="files"/>', '      </Layout>']
+            xml += ['    </Menu>']
+        xml += ['    <Include>'] + [f'      <Filename>{escape(fid)}</Filename>' for fid, _ in placed[sid]] + \
                ['    </Include>', '  </Menu>']
     xml += ['  <Layout>'] + [f'    <Menuname>{escape(t)}</Menuname>' for _, t, _, _ in SECTIONS] + \
            ['    <Merge type="menus"/>', '  </Layout>', '</Menu>', '']
     with open(MENU, "w") as fh:
         fh.write("\n".join(xml))
     for sid, title, _, _ in SECTIONS:
-        print(f"{title}: " + ", ".join(n for _, n in placed[sid]))
+        subs = [f"{st} > (" + ", ".join(n for _, n in subplaced[(sid, sb)]) + ")"
+                for sb, st, _, _ in SUBMENUS.get(sid, []) if subplaced[(sid, sb)]]
+        print(f"{title}: " + ", ".join(subs + [n for _, n in placed[sid]]))
     print("Hidden: " + ", ".join(n for _, n in hidden))
     print(f"Wrote {MENU}")
 

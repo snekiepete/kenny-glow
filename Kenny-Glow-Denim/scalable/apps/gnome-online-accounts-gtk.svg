@@ -38,7 +38,7 @@
     <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>
-  <defs><clipPath id="gc1"><path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z"/></clipPath></defs>
+  <defs><clipPath id="gc3"><path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z"/></clipPath></defs>
   <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="#000000" opacity="0.45" filter="url(#drop)" transform="translate(0 4)"/>
   <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="none" stroke="#3d82e6" stroke-width="7" opacity="0.45" filter="url(#soft)"/>
   <path d="M34 100 A22 22 0 0 1 28 57 A30 30 0 0 1 84 44 A24 24 0 0 1 106 64 A18 18 0 0 1 100 100 Z" fill="url(#body)"/>
