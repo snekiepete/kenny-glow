@@ -176,7 +176,7 @@ class VolumeTray:
         elif method == "Scroll":
             delta, orientation = params.unpack()
             if orientation.lower() != "horizontal" and delta:
-                self.change(STEP if delta > 0 else -STEP)
+                self.change(-STEP if delta > 0 else STEP)   # Cairo-Tray: positive = wheel down
         inv.return_value(None)
 
 
