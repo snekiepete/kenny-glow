@@ -19,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_nm_icons import defs, svg, CYAN, AMBER, GRAY, DARK  # noqa: E402
+from gen_nm_icons import defs, svg, glass, CYAN, AMBER, GRAY, DARK# noqa: E402
 
 TEAL = ("#7ff5e1", "#14b8a6", "#2ee6c8", "#d4fff7")
 MAGENTA = ("#ff8ad8", "#c03cff", "#f05cff", "#ffe0f7")
@@ -123,39 +123,28 @@ SOUTH_AMERICA = [(62, 69), (70, 68), (78, 73), (86, 80), (84, 88), (76, 96), (70
 
 
 def internet(pal):
-    """Glossy 3D globe: shaded blue sphere, ice-blue Americas, specular shine."""
-    s = ('  <defs>\n'
-         '    <radialGradient id="sea" cx="0.42" cy="0.38" r="0.68">'
-         '<stop offset="0" stop-color="#4fc3ff"/><stop offset="0.45" stop-color="#1a6fe0"/>'
-         '<stop offset="0.85" stop-color="#0b2f86"/><stop offset="1" stop-color="#06184d"/></radialGradient>\n'
-         '    <radialGradient id="landg" cx="0.4" cy="0.35" r="0.75">'
-         '<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#bfe6ff"/>'
-         '<stop offset="1" stop-color="#6fb6f0"/></radialGradient>\n'
-         '    <radialGradient id="shade" cx="0.38" cy="0.34" r="0.72">'
-         '<stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>\n'
-         '    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">'
-         '<stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>\n'
-         '    <clipPath id="globe"><circle cx="64" cy="64" r="50"/></clipPath>\n'
-         '  </defs>\n')
-    # outer glow + sea
-    s += (f'  <circle cx="64" cy="64" r="52" fill="none" stroke="{pal[2]}" stroke-width="8" opacity="0.5" filter="url(#soft)"/>\n'
-          '  <circle cx="64" cy="64" r="50" fill="url(#sea)"/>\n'
-          '  <g clip-path="url(#globe)">\n')
-    # faint grid
-    g = 'stroke="#9fd8ff" stroke-width="1.4" fill="none" opacity="0.22"'
-    s += (f'    <path d="M14 64 H114 M20 42 Q64 34 108 42 M20 86 Q64 94 108 86" {g}/>\n'
-          f'    <ellipse cx="64" cy="64" rx="22" ry="50" {g}/>\n'
-          f'    <ellipse cx="64" cy="64" rx="40" ry="50" {g}/>\n')
+    """Kenny Glow globe: a dark glass orb like the other icons, with glowing cyan meridians
+    and parallels and softly lit Americas, metallic rim and specular shine."""
+    a, b, g, hl = pal
+    orb = "M14 64 A50 50 0 1 1 114 64 A50 50 0 1 1 14 64 Z"
+    s = glass(orb, pal)
+    s += '  <defs><clipPath id="globe"><circle cx="64" cy="64" r="47"/></clipPath></defs>\n  <g clip-path="url(#globe)">\n'
+    # grid: thin lit lines (equator, two parallels, two meridians)
+    grid = ["M14 64 H114", "M19 42 Q64 33 109 42", "M19 86 Q64 95 109 86"]
+    for d in grid:
+        s += (f'    <path d="{d}" fill="none" stroke="{g}" stroke-width="4" opacity="0.3" filter="url(#softer)"/>\n'
+              f'    <path d="{d}" fill="none" stroke="url(#lit)" stroke-width="1.6" opacity="0.75"/>\n')
+    for rx in (22, 40):
+        s += (f'    <ellipse cx="64" cy="64" rx="{rx}" ry="50" fill="none" stroke="{g}" stroke-width="4" opacity="0.3" filter="url(#softer)"/>\n'
+              f'    <ellipse cx="64" cy="64" rx="{rx}" ry="50" fill="none" stroke="url(#lit)" stroke-width="1.6" opacity="0.75"/>\n')
+    # continents: glowing glass, over the grid
     for shape in (NORTH_AMERICA, GREENLAND, SOUTH_AMERICA):
         d = smooth(shape)
-        s += (f'    <path d="{d}" fill="#9fdcff" opacity="0.55" filter="url(#softer)"/>\n'
-              f'    <path d="{d}" fill="url(#landg)" stroke="#e6f6ff" stroke-width="1.2" stroke-linejoin="round"/>\n')
-    # shading toward the edge, then shine and rim light
-    s += ('    <circle cx="64" cy="64" r="50" fill="url(#shade)"/>\n'
-          '  </g>\n'
-          '  <ellipse cx="54" cy="36" rx="30" ry="17" fill="url(#shine)" transform="rotate(-20 54 36)"/>\n'
-          f'  <path d="M108 76 A46 46 0 0 1 76 108" fill="none" stroke="{pal[3]}" stroke-width="3" stroke-linecap="round" opacity="0.4"/>\n'
-          f'  <circle cx="64" cy="64" r="50" fill="none" stroke="url(#rim)" stroke-width="2.5" opacity="0.9"/>\n')
+        s += (f'    <path d="{d}" fill="{g}" opacity="0.5" filter="url(#softer)"/>\n'
+              f'    <path d="{d}" fill="url(#lit)" fill-opacity="0.62" stroke="{hl}" stroke-width="1.6" stroke-opacity="0.9" stroke-linejoin="round"/>\n')
+    s += ('  </g>\n'
+          # glass shine over everything, as on the other orbs
+          '  <ellipse cx="52" cy="34" rx="28" ry="14" fill="url(#glosssoft)" transform="rotate(-20 52 34)"/>\n')
     return s
 
 
