@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Kenny Glow Arch-Update tray icons from Jeff's glowing Arch logo. Usage: gen_arch_update_icons.py art/arch-update-logo.png (writes ./out; needs python-pillow, python-numpy)"""
+"""Kenny Glow Arch-Update tray icons from Jeff's glowing Arch logo, with Kenny Glow status badges
+(dark glass orb, glowing rim in the status colour, white symbol; same size and spot as the other tray badges).
+Usage: gen_arch_update_icons.py art/arch-update-logo.png  (writes ./out; needs python-pillow, python-numpy)"""
 import base64, io, sys
 import numpy as np
 from PIL import Image
@@ -22,27 +24,38 @@ def mix(c1, c2, t):
     p = [int(c1[i:i+2], 16) for i in (1, 3, 5)]; q = [int(c2[i:i+2], 16) for i in (1, 3, 5)]
     return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(p, q))
 
+# Kenny Glow status badge, shared geometry with the Wi-Fi badge in Cairo-Tray and the ROG card
+# badge: centre (100,100), radius 23 in the 128 icon. Dark glass orb, glossy top, a glowing rim in
+# the status colour, white symbol.
+BADGE_CX, BADGE_CY, BADGE_R = 100, 100, 23
+
+
 def badge(kind, a, b):
-    cx, cy, r = 101, 101, 21
-    d = f'''    <radialGradient id="bb" cx="0.38" cy="0.3" r="0.85">
-      <stop offset="0" stop-color="{mix(a, "#ffffff", 0.25)}"/><stop offset="0.6" stop-color="{b}"/><stop offset="1" stop-color="{mix(b, "#000000", 0.45)}"/>
+    cx, cy, r = BADGE_CX, BADGE_CY, BADGE_R
+    d = f'''    <radialGradient id="bglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.62" stop-color="{a}" stop-opacity="0.55"/><stop offset="1" stop-color="{a}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="bbody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#0c0f16"/>
     </linearGradient>
-    <filter id="bglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <linearGradient id="bgloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.52" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="brim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="{a}"/><stop offset="1" stop-color="{b}"/>
+    </linearGradient>
 '''
-    g = (f'  <circle cx="{cx}" cy="{cy}" r="{r+3}" fill="{a}" opacity="0.55" filter="url(#bglow)"/>\n'
-         f'  <circle cx="{cx}" cy="{cy}" r="{r+4}" fill="#0c0f16"/>\n'
-         f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#bb)"/>\n')
+    g = (f'  <circle cx="{cx}" cy="{cy}" r="{r * 1.35:.1f}" fill="url(#bglow)"/>\n'
+         f'  <circle cx="{cx}" cy="{cy}" r="{r * 1.095:.1f}" fill="#05070b"/>\n'
+         f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#bbody)"/>\n'
+         f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#bgloss)"/>\n'
+         f'  <circle cx="{cx}" cy="{cy}" r="{r * 0.932:.1f}" fill="none" stroke="url(#brim)" stroke-width="{r * 0.135:.1f}"/>\n')
     if kind == "check":
-        p = f"M{cx-11} {cy+1} L{cx-3} {cy+9} L{cx+12} {cy-8}"
+        p = f"M{cx-10} {cy+1} L{cx-3} {cy+8} L{cx+11} {cy-7}"
     else:
-        p = f"M{cx} {cy-12} L{cx} {cy+10} M{cx-10} {cy+1} L{cx} {cy+11} L{cx+10} {cy+1}"
-    g += (f'  <path d="{p}" fill="none" stroke="#0c0f16" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>\n'
-          f'  <path d="{p}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>\n'
-          f'  <ellipse cx="{cx}" cy="{cy-r*0.5}" rx="{r*0.78}" ry="{r*0.45}" fill="url(#bg)"/>\n'
-          f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.5"/>\n')
+        p = f"M{cx} {cy-11} L{cx} {cy+9} M{cx-9} {cy+1} L{cx} {cy+10} L{cx+9} {cy+1}"
+    g += (f'  <path d="{p}" fill="none" stroke="#05070b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>\n'
+          f'  <path d="{p}" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>\n')
     return d, g
 
 def svg(kind=None, cols=None):
@@ -52,7 +65,7 @@ def svg(kind=None, cols=None):
             + f'  <image x="2" y="2" width="124" height="124" xlink:href="data:image/png;base64,{b64}"/>\n'
             + g + "</svg>\n")
 
-CYAN = ("#5ef2ff", "#2f7bff"); RED = ("#ff8a95", "#e02a3d"); AMBER = ("#ffe08a", "#f0a020")
+CYAN = ("#5ef2ff", "#2f7bff"); RED = ("#ff8a95", "#e02a3d"); AMBER = ("#ffd166", "#ff7a3d")
 import os
 os.makedirs("out", exist_ok=True)
 for v in ("blue", "dark", "light"):

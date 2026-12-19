@@ -21,14 +21,16 @@ import gen_rog_icons  # noqa: E402
 
 BASE = "/usr/share/icons/hicolor/512x512/apps/rog-control-center.png"
 NAMES = ("rog-control-center-gpu-sleeping", "rog-control-center-gpu-active", "rog-control-center-gpu-off")
-# where the card badge sits, in the 128x128 icon
-BX, BY, BS = 50, 54, 80
+# the card badge, scaled so it covers about the same area as the round status badges (centre 100,100,
+# radius 23 in the 128 icon); the card's own centre is (66, 62) in its 128 box and it's 96 wide
+BS = 66
+BX, BY = 100 - 66 * BS / 128, 100 - 62 * BS / 128
 
 
 def nested(card_svg, prefix):
     """The card SVG as a nested <svg> placed in the lower-right corner, ids made unique."""
     inner = re.sub(r"^<\?xml[^>]*>\s*", "", card_svg)
-    inner = re.sub(r"<svg\b[^>]*>", f'<svg x="{BX}" y="{BY}" width="{BS}" height="{BS}" viewBox="0 0 128 128">', inner, count=1)
+    inner = re.sub(r"<svg\b[^>]*>", f'<svg x="{BX:.1f}" y="{BY:.1f}" width="{BS}" height="{BS}" viewBox="0 0 128 128">', inner, count=1)
     ids = set(re.findall(r'id="([^"]+)"', inner))
     for i in sorted(ids, key=len, reverse=True):
         inner = re.sub(rf'id="{re.escape(i)}"', f'id="{prefix}{i}"', inner)
@@ -47,7 +49,7 @@ def main():
     cards = gen_rog_icons.build(tray=True)
     for name in NAMES:
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">\n'
-               f'<image x="-4" y="-12" width="124" height="124" xlink:href="data:image/png;base64,{b64}"/>\n'
+               f'<image x="0" y="0" width="128" height="128" xlink:href="data:image/png;base64,{b64}"/>\n'
                + nested(cards[name], "b_") + "\n</svg>\n")
         with open(os.path.join(out, name + ".svg"), "w") as fh:
             fh.write(svg)
