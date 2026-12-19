@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128"><g transform="translate(-9 0)">
+  <defs>
+    <radialGradient id="gbody" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#3e6c65"/>
+      <stop offset="0.55" stop-color="#1f373a"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </radialGradient>
+    <linearGradient id="grim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ddffec"/>
+      <stop offset="0.18" stop-color="#8dffbf"/>
+      <stop offset="0.4" stop-color="#178f50"/>
+      <stop offset="0.55" stop-color="#c0ffdc"/>
+      <stop offset="0.75" stop-color="#1fbf6a"/>
+      <stop offset="1" stop-color="#137340"/>
+    </linearGradient>
+    <linearGradient id="gunderglow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4dff9a" stop-opacity="0.5"/>
+      <stop offset="0.28" stop-color="#4dff9a" stop-opacity="0.1"/>
+      <stop offset="0.45" stop-color="#4dff9a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glit" gradientUnits="userSpaceOnUse" x1="14" y1="14" x2="114" y2="114">
+      <stop offset="0" stop-color="#b5ffd5"/>
+      <stop offset="0.35" stop-color="#8dffbf"/>
+      <stop offset="1" stop-color="#1fbf6a"/>
+    </linearGradient>
+    <linearGradient id="ggloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.47" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gglosssoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="0.36" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="gsofter" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="gdrop" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  </defs>
+  <rect x="52" y="10" width="24" height="10" rx="3" fill="url(#gbody)" stroke="url(#grim)" stroke-width="3.5"/>
+  <path d="M46 22 h36 a10 10 0 0 1 10 10 v72 a10 10 0 0 1 -10 10 h-36 a10 10 0 0 1 -10 -10 v-72 a10 10 0 0 1 10 -10 z" fill="none" stroke="#4dff9a" stroke-width="7" opacity="0.45" filter="url(#gsoft)"/>
+  <path d="M46 22 h36 a10 10 0 0 1 10 10 v72 a10 10 0 0 1 -10 10 h-36 a10 10 0 0 1 -10 -10 v-72 a10 10 0 0 1 10 -10 z" fill="url(#gbody)" stroke="url(#grim)" stroke-width="4"/>
+  <rect x="44" y="45.2" width="40" height="60.8" rx="5" fill="#4dff9a" opacity="0.5" filter="url(#gsofter)"/>
+  <rect x="44" y="45.2" width="40" height="60.8" rx="5" fill="url(#glit)" fill-opacity="0.85"/>
+  <rect x="44" y="45.2" width="40" height="60.8" rx="5" fill="url(#ggloss)"/>
+  <path d="M48 36 V100" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.18"/>
+</g><defs>
+<radialGradient id="bglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0.62" stop-color="#5f9ff2" stop-opacity="0.55"/><stop offset="1" stop-color="#5f9ff2" stop-opacity="0"/></radialGradient>
+<linearGradient id="bbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#0c0f16"/></linearGradient>
+<linearGradient id="bgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.52" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="brim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.25" stop-color="#5f9ff2"/><stop offset="1" stop-color="#1550b0"/></linearGradient>
+<linearGradient id="bbolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset="0.5" stop-color="#ffe94d"/><stop offset="1" stop-color="#ffb000"/></linearGradient>
+</defs>
+<circle cx="100" cy="100" r="31.1" fill="url(#bglow)"/>
+<circle cx="100" cy="100" r="25.2" fill="#05070b"/>
+<circle cx="100" cy="100" r="23" fill="url(#bbody)"/>
+<circle cx="100" cy="100" r="23" fill="url(#bgloss)"/>
+<circle cx="100" cy="100" r="21.4" fill="none" stroke="url(#brim)" stroke-width="3.1"/>
+<text x="100" y="107.6" font-family="DejaVu Sans, Sans" font-weight="bold" font-size="21" text-anchor="middle" fill="none" stroke="#05070b" stroke-width="3.2" stroke-linejoin="round">77</text><text x="100" y="107.6" font-family="DejaVu Sans, Sans" font-weight="bold" font-size="21" text-anchor="middle" fill="#ffffff">77</text></svg>

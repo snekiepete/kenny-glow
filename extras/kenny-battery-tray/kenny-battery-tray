@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""kenny-battery-tray: the battery as a native tray item (StatusNotifierItem) for Cairo-Tray.
+
+Shows the Kenny Glow battery icons from the icon theme (made by tools/gen_battery_tray_icons.py):
+on battery, a glass badge with the exact percentage; plugged in, a badge with the charge bolt.
+Reads the battery from UPower and updates the moment it changes. Left click opens the power
+manager's settings (xfce4-power-manager-settings, if installed).
+
+It re-registers whenever the tray (StatusNotifierWatcher) comes back, so the icon survives
+restarting the dock. Needs only python-gobject.
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+UP_NAME = "org.freedesktop.UPower"
+UP_DEV = "/org/freedesktop/UPower/devices/DisplayDevice"
+UP_IFACE = "org.freedesktop.UPower.Device"
+WATCHER = "org.kde.StatusNotifierWatcher"
+ITEM_PATH = "/StatusNotifierItem"
+
+# UPower states
+CHARGING, DISCHARGING, EMPTY, FULL, PENDING_CHARGE, PENDING_DISCHARGE = 1, 2, 3, 4, 5, 6
+PLUGGED = {CHARGING, FULL, PENDING_CHARGE}
+
+XML = """<node><interface name="org.kde.StatusNotifierItem">
+<property name="Category" type="s" access="read"/>
+<property name="Id" type="s" access="read"/>
+<property name="Title" type="s" access="read"/>
+<property name="Status" type="s" access="read"/>
+<property name="WindowId" type="i" access="read"/>
+<property name="IconName" type="s" access="read"/>
+<property name="IconThemePath" type="s" access="read"/>
+<property name="IconPixmap" type="a(iiay)" access="read"/>
+<property name="OverlayIconName" type="s" access="read"/>
+<property name="AttentionIconName" type="s" access="read"/>
+<property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
+<property name="ItemIsMenu" type="b" access="read"/>
+<property name="Menu" type="o" access="read"/>
+<method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="ContextMenu"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
+<signal name="NewTitle"/>
+<signal name="NewIcon"/>
+<signal name="NewToolTip"/>
+<signal name="NewStatus"><arg type="s"/></signal>
+</interface></node>"""
+
+
+def fmt_time(sec):
+    if not sec:
+        return ""
+    h, m = divmod(int(sec) // 60, 60)
+    return f"{h} h {m:02d} min" if h else f"{m} min"
+
+
+class BatteryTray:
+    def __init__(self):
+        self.session = Gio.bus_get_sync(Gio.BusType.SESSION)
+        try:
+            self.system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+        except GLib.Error:
+            self.system = None
+        self.name = f"org.kde.StatusNotifierItem-{os.getpid()}-1"
+        self.icon, self.tip = "kenny-battery-missing", ("Battery", "")
+        self.read_battery()
+        node = Gio.DBusNodeInfo.new_for_xml(XML)
+        self.session.register_object(ITEM_PATH, node.interfaces[0], self.on_call, self.on_get, None)
+        # once our name is ours, (re)register whenever a tray appears, e.g. after the dock restarts
+        Gio.bus_own_name_on_connection(self.session, self.name, Gio.BusNameOwnerFlags.NONE,
+                                       self.on_name, None)
+        if self.system:
+            self.system.signal_subscribe(UP_NAME, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                                         UP_DEV, None, Gio.DBusSignalFlags.NONE, self.on_upower)
+
+    # -------------------------------------------------------------- battery
+    def up_get(self, prop):
+        try:
+            r = self.system.call_sync(UP_NAME, UP_DEV, "org.freedesktop.DBus.Properties", "Get",
+                                      GLib.Variant("(ss)", (UP_IFACE, prop)), GLib.VariantType("(v)"),
+                                      Gio.DBusCallFlags.NONE, 1000, None)
+            return r.unpack()[0]
+        except (GLib.Error, AttributeError):
+            return None
+
+    def read_battery(self):
+        present = self.up_get("IsPresent") if self.system else None
+        if not present:
+            self.icon, self.tip = "kenny-battery-missing", ("Battery", "No battery found")
+            return
+        pct = max(0, min(100, round(self.up_get("Percentage") or 0)))
+        state = self.up_get("State") or 0
+        if state in PLUGGED:
+            self.icon = f"kenny-battery-charging-{round(pct / 10) * 10}"
+            if state == CHARGING:
+                t = fmt_time(self.up_get("TimeToFull"))
+                body = f"{pct}%, charging" + (f" ({t} to full)" if t else "")
+            elif state == FULL:
+                body = f"{pct}%, fully charged"
+            else:
+                body = f"{pct}%, plugged in (not charging)"
+        else:
+            self.icon = f"kenny-battery-{pct}"
+            t = fmt_time(self.up_get("TimeToEmpty"))
+            body = f"{pct}%, on battery" + (f" ({t} left)" if t else "")
+        self.tip = ("Battery", body)
+
+    def on_upower(self, *_):
+        old = (self.icon, self.tip)
+        self.read_battery()
+        if (self.icon, self.tip) != old:
+            for sig in ("NewIcon", "NewToolTip"):
+                self.session.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", sig, None)
+
+    # -------------------------------------------------------------- tray item
+    def on_name(self, conn, name):
+        Gio.bus_watch_name_on_connection(self.session, WATCHER, Gio.BusNameWatcherFlags.NONE,
+                                         self.on_watcher, None)
+
+    def on_watcher(self, conn, name, owner):
+        conn.call(WATCHER, "/StatusNotifierWatcher", WATCHER, "RegisterStatusNotifierItem",
+                  GLib.Variant("(s)", (self.name,)), None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+    def on_get(self, conn, sender, path, iface, prop):
+        v = {
+            "Category": GLib.Variant("s", "Hardware"),
+            "Id": GLib.Variant("s", "kenny-battery-tray"),
+            "Title": GLib.Variant("s", "Battery"),
+            "Status": GLib.Variant("s", "Active"),
+            "WindowId": GLib.Variant("i", 0),
+            "IconName": GLib.Variant("s", self.icon),
+            "IconThemePath": GLib.Variant("s", ""),
+            "IconPixmap": GLib.Variant("a(iiay)", []),
+            "OverlayIconName": GLib.Variant("s", ""),
+            "AttentionIconName": GLib.Variant("s", ""),
+            "ToolTip": GLib.Variant("(sa(iiay)ss)", (self.icon, [], self.tip[0], self.tip[1])),
+            "ItemIsMenu": GLib.Variant("b", False),
+            "Menu": GLib.Variant("o", "/NO_DBUSMENU"),
+        }
+        return v.get(prop)
+
+    def on_call(self, conn, sender, path, iface, method, params, inv):
+        if method in ("Activate", "SecondaryActivate", "ContextMenu"):
+            if shutil.which("xfce4-power-manager-settings"):
+                subprocess.Popen(["xfce4-power-manager-settings"], start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        inv.return_value(None)
+
+
+def main():
+    BatteryTray()
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
