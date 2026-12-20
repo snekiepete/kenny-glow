@@ -1,6 +1,6 @@
 """Jeff's Steam art -> Kenny Glow glass, drawn like the Games controller (gen_nm_icons.glass):
 the art supplies only the shapes (outline, inner rings, grooves); body, gloss, rims and glow are
-the theme's. Usage: glassify.py SRC.png OUT.png"""
+the theme's. Usage: steam_glass.py SRC.png OUT.png [MARGIN]   (launcher 0.10, tray 0.05)"""
 import sys, numpy as np, cv2
 from PIL import Image
 
@@ -27,7 +27,8 @@ rimm = ((green > 0.45) & (v > 0.35) & (solid > 0)).astype(np.uint8) * 255      #
 groove = ((v < 0.28) & (green < 0.45) & (solid > 0)).astype(np.uint8) * 255   # the dark gaps
 
 # square canvas, 1024 px, shape centred with room for the glow
-S, m = 1024, 0.10
+S = 1024
+m = float(sys.argv[3]) if len(sys.argv) > 3 else 0.10   # margin around the shape (tray: smaller)
 k = S * (1 - 2 * m) / max(w, h)
 M = np.float32([[k, 0, (S - w * k) / 2 - x * k], [0, k, (S - h * k) / 2 - y * k]])
 warp = lambda im: cv2.warpAffine(im, M, (S, S), flags=cv2.INTER_LINEAR).astype(np.float32) / 255  # noqa: E731
