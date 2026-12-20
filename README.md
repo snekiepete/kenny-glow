@@ -48,3 +48,14 @@ GPL-3.0-or-later (see `LICENSE`). Third-party icons and their credits are listed
    `sudo cp Kenny-Glow/scalable/apps/cairo-dock.svg /usr/share/cairo-dock/cairo-dock.svg`
    and add `NoUpgrade = usr/share/cairo-dock/cairo-dock.svg` under `[options]` in `/etc/pacman.conf`
    so package updates keep it (the stock file is then saved as `.pacnew`).
+
+## Installing
+
+```bash
+./install.sh              # install or update every theme (real copies, not links)
+./install.sh --uninstall  # remove them from your home folder
+```
+
+Icons and cursors go to `~/.local/share/icons`, GTK and Openbox themes to `~/.themes`, and the
+Cairo-Dock clock, gauge and dock themes to `~/.config/cairo-dock`. System-wide copies in `/usr/share`
+(used by the login screen) are refreshed when present.
