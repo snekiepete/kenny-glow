@@ -42,7 +42,8 @@
       } else { r = +R; g = +G; b = +B; if (A != null) a = A.endsWith('%') ? parseFloat(A) / 100 : +A; }
       const n = fn(r, g, b, a);
       if (!n) return m;
-      return a == null ? `rgb(${n[0]}, ${n[1]}, ${n[2]})` : `rgba(${n[0]}, ${n[1]}, ${n[2]}, ${a})`;
+      const na = n.length > 3 ? n[3] : a;          // fn may also change the alpha
+      return na == null ? `rgb(${n[0]}, ${n[1]}, ${n[2]})` : `rgba(${n[0]}, ${n[1]}, ${n[2]}, ${+na.toFixed(3)})`;
     });
   }
   function recolor(value) {
@@ -52,6 +53,8 @@
       const res = shift(r, g, b);
       if (!res) return null;
       if (res[1] && (a == null || a > 0.35)) glow = true;
+      // faint blue washes over panels (Steam's "featured" boxes): keep only a hint of the glow
+      if (res[1] && a != null && a <= 0.35) return [...res[0], a * 0.35];
       return res[0];
     });
     const res = [out, glow];
@@ -79,6 +82,20 @@
 
   // The selected game in the library list: Steam marks it only by an opaque background, so find the
   // list row with one and tag it (data-kg-selected); the theme CSS gives it the glow edge.
+  // The artwork backdrop behind a game page: a big copy of the game art, blurred, saturate(2) at low
+  // opacity - that is the coloured haze. Make it a faint grey shadow so the page sits on glass.
+  const calmed = new WeakSet();
+  function calmBackdrops() {
+    for (const img of document.images) {
+      if (calmed.has(img)) continue;
+      const cs = getComputedStyle(img);
+      if (!/saturate/.test(cs.filter) || +cs.opacity >= 0.5 || img.getBoundingClientRect().width < 400) continue;
+      img.style.setProperty('filter', 'grayscale(1) brightness(0.7)', 'important');
+      img.style.setProperty('opacity', '0.1', 'important');
+      calmed.add(img);
+    }
+  }
+
   function markSelected() {
     for (const list of document.querySelectorAll('.ReactVirtualized__List')) {
       for (const row of list.querySelectorAll('.Focusable')) {
@@ -145,6 +162,6 @@
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   for (const el of document.querySelectorAll('[style]')) fixInline(el);
   let n = 0; const t = setInterval(() => { sweep(); if (++n > 30) clearInterval(t); }, 1000);
-  setInterval(markSelected, 400);
+  setInterval(() => { markSelected(); calmBackdrops(); }, 400);
   document.addEventListener('click', () => setTimeout(markSelected, 30), true);
 })();
