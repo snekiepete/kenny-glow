@@ -36,7 +36,7 @@ def main():
         b64 = base64.b64encode(fh.read()).decode()
     for name, (kind, cols) in STATES.items():
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">\n'
-               f'<image x="0" y="0" width="128" height="128" xlink:href="data:image/png;base64,{b64}"/>\n'
+               f'<image x="-9.9" y="-17.5" width="142.6" height="142.6" xlink:href="data:image/png;base64,{b64}"/>\n'
                + badge_svg(kind, cols) + "\n</svg>\n")
         with open(os.path.join(out, name + ".svg"), "w") as fh:
             fh.write(svg)
