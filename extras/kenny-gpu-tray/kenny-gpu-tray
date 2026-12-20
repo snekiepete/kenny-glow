@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """kenny-gpu-tray: the discrete NVIDIA GPU as a native tray item (StatusNotifierItem) for Cairo-Tray.
 
-Uses the Kenny Glow ROG Control Center icons (Jeff's ROG artwork with a GPU card badge):
+Uses the Kenny Glow ROG Control Center icons (Jeff's ROG artwork with a GPU card badge, and the
+performance profile as a gauge badge in the upper left: needle low = Quiet, up = Balanced, high = Performance):
 rog-control-center-gpu-active while the GPU is awake, -gpu-sleeping while it is powered down, and
 -gpu-off if no NVIDIA GPU is found. The state comes from the kernel's runtime power
 status in /sys, which never wakes the card (nvidia-smi does). The hover label is just the GPU
@@ -75,6 +76,24 @@ def gpu_name(d):
     return m.group(1) if m else "NVIDIA GPU"
 
 
+PROFILE_FILE = "/sys/firmware/acpi/platform_profile"
+
+
+def read_profile():
+    """quiet / balanced / performance (the platform profile asusd sets; Fn+F5), or "" if unknown."""
+    try:
+        p = open(PROFILE_FILE).read().strip().lower()
+    except OSError:
+        return ""
+    if p in ("quiet", "low-power", "cool"):
+        return "quiet"
+    if p in ("balanced", "balanced-performance"):
+        return "balanced"
+    if p.startswith("performance"):
+        return "performance"
+    return ""
+
+
 def power_state(d):
     try:
         return open(os.path.join(d, "power", "runtime_status")).read().strip()
@@ -99,24 +118,29 @@ class GpuTray:
     # ------------------------------------------------------------------ state
     def update(self):
         self.state = power_state(self.dev) if self.dev else "missing"
+        self.profile = read_profile()
 
     def icon(self):
         if self.state == "active":
-            return "rog-control-center-gpu-active"
-        if self.state in ("suspended", "suspending", "resuming"):
-            return "rog-control-center-gpu-sleeping"
-        return "rog-control-center-gpu-off"
+            name = "rog-control-center-gpu-active"
+        elif self.state in ("suspended", "suspending", "resuming"):
+            name = "rog-control-center-gpu-sleeping"
+        else:
+            name = "rog-control-center-gpu-off"
+        # the performance profile badge (upper left), e.g. ...-gpu-active-performance
+        return f"{name}-{self.profile}" if self.profile else name
 
     def tooltip(self):
         if not self.dev:
             return ("GPU", "Not found")
-        return (self.name, {"active": "Active", "suspended": "Suspended"}.get(self.state, self.state.capitalize()))
+        st = {"active": "Active", "suspended": "Suspended"}.get(self.state, self.state.capitalize())
+        return (self.name, f"{st} · {self.profile.capitalize()}" if self.profile else st)
 
     def poll(self):
-        old, old_tip = self.state, self.tip
+        old, old_tip = self.icon(), self.tip
         self.update()
         self.tip = self.tooltip()
-        if self.state != old:
+        if self.icon() != old:
             self.session.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewIcon", None)
         if self.tip != old_tip:
             self.session.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewToolTip", None)
