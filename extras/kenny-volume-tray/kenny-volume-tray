@@ -76,6 +76,7 @@ class VolumeTray:
         m = re.findall(r"(\d+)%", vol)
         self.volume = round(sum(int(x) for x in m) / len(m)) if m else 0
         self.muted = "yes" in mute.lower()
+        self.mic_muted = "yes" in run("pactl", "get-source-mute", "@DEFAULT_SOURCE@").lower()
         desc = ""
         sink = run("pactl", "get-default-sink").strip()
         if sink:
@@ -91,6 +92,9 @@ class VolumeTray:
         else:
             self.icon = f"kenny-volume-{max(0, min(150, self.volume))}"
             body = f"{self.volume}%"
+        if self.mic_muted:
+            self.icon += "-micmuted"
+            body += ", microphone muted"
         self.tip = ("Volume", body + (f"\n{desc}" if desc else ""))
 
     def refresh(self):
@@ -126,7 +130,7 @@ class VolumeTray:
         if not line:
             GLib.timeout_add_seconds(3, self.start_subscribe)
             return False
-        if "sink" in line or "server" in line:
+        if "sink" in line or "source" in line or "server" in line:
             self.refresh_soon()
         return True
 

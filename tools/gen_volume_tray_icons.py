@@ -12,7 +12,7 @@ import os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from kenny_badge import badge_svg, OK, ATTN, BAD  # noqa: E402
+from kenny_badge import badge, badge_svg, OK, ATTN, BAD  # noqa: E402
 
 SHIFT = -6
 
@@ -23,6 +23,24 @@ def inner(svg_text, prefix):
     body = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{prefix}{m.group(1)})', body)
     body = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{prefix}{m.group(1)}"', body)
     return body
+
+
+def mic_badge():
+    """Red badge with a crossed-out microphone, moved from the standard badge spot (lower right)
+    to the upper-left corner, with its own ids so it can sit beside the volume badge."""
+    defs, body = badge("text", BAD, "")
+    W = 'stroke-linecap="round" stroke-linejoin="round" fill="none"'
+    mic = ("M100 83 C96 83 94 85.5 94 89 V97 C94 100.5 96 103 100 103 C104 103 106 100.5 106 97 V89 "
+           "C106 85.5 104 83 100 83 Z M89 96 C89 103 94 108 100 108 C106 108 111 103 111 96 M100 108 V114 M94 114 H106")
+    slash = "M88 114 L113 86"
+    g = (f'<path d="{mic}" stroke="#05070b" stroke-width="7" {W}/><path d="{mic}" stroke="#ffffff" stroke-width="3.4" {W}/>'
+         f'<path d="{slash}" stroke="#05070b" stroke-width="7.5" {W}/><path d="{slash}" stroke="#ff4d5e" stroke-width="4" {W}/>')
+    body = body[:-len("</g>")] + g + "</g>"
+    m = f"<defs>{defs}</defs>{body}".replace('id="kb-', 'id="mk-').replace("url(#kb-", "url(#mk-")
+    return f'<g transform="translate(-66 -66)">{m}</g>'
+
+
+MIC = mic_badge()
 
 
 def icon(gauge_svg, badge):
@@ -42,7 +60,12 @@ def main():
         open(os.path.join(out, f"kenny-volume-{v}.svg"), "w").write(
             icon(gauges[min(10, round(v / 10))], badge_svg("text", OK if v <= 100 else ATTN, v)))
     open(os.path.join(out, "kenny-volume-muted.svg"), "w").write(icon(gauges[0], badge_svg("x", BAD)))
-    print(f"wrote 152 volume tray icons to {out}")
+    # the same with the mic-muted badge in the upper-left corner
+    for v in range(151):
+        open(os.path.join(out, f"kenny-volume-{v}-micmuted.svg"), "w").write(
+            icon(gauges[min(10, round(v / 10))], badge_svg("text", OK if v <= 100 else ATTN, v) + MIC))
+    open(os.path.join(out, "kenny-volume-muted-micmuted.svg"), "w").write(icon(gauges[0], badge_svg("x", BAD) + MIC))
+    print(f"wrote 304 volume tray icons to {out}")
 
 
 if __name__ == "__main__":
