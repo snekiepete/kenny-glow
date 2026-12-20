@@ -1,0 +1,55 @@
+{
+  "manifest_version": 2,
+  "name": "Kenny Glow (Firefox)",
+  "version": "1.0",
+  "description": "Kenny Glow: dark glass with a cyan glow, to match the Kenny Glow desktop.",
+  "author": "Jeff Peterson",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-kenny-glow@snekiepete.github.io",
+      "strict_min_version": "128.0"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#141821",
+      "frame_inactive": "#12151c",
+      "tab_selected": "#232a37",
+      "tab_text": "#e6edf7",
+      "tab_background_text": "#aab3c5",
+      "toolbar": "#1d2330",
+      "toolbar_text": "#e6edf7",
+      "toolbar_field": "#10141c",
+      "toolbar_field_text": "#e6edf7",
+      "toolbar_field_border": "#2b3140",
+      "toolbar_field_focus": "#10141c",
+      "toolbar_field_text_focus": "#ffffff",
+      "toolbar_top_separator": "#0c0f16",
+      "toolbar_bottom_separator": "#0c0f16",
+      "toolbar_vertical_separator": "#2b3140",
+      "popup": "#1d2330",
+      "popup_text": "#e6edf7",
+      "popup_border": "#3a4356",
+      "popup_highlight_text": "#ffffff",
+      "sidebar": "#10141c",
+      "sidebar_text": "#e6edf7",
+      "sidebar_border": "#0c0f16",
+      "sidebar_highlight_text": "#ffffff",
+      "icons_attention": "#ffb347",
+      "tab_line": "#3fd8ff",
+      "tab_loading": "#3fd8ff",
+      "tab_background_separator": "#2b3140",
+      "toolbar_field_border_focus": "#3fd8ff",
+      "toolbar_field_highlight": "#1a86b8",
+      "toolbar_field_highlight_text": "#ffffff",
+      "button_background_hover": "rgba(63, 216, 255, 0.16)",
+      "button_background_active": "rgba(63, 216, 255, 0.32)",
+      "icons": "#5ef2ff",
+      "popup_highlight": "#1a86b8",
+      "sidebar_highlight": "#1a86b8",
+      "ntp_background": "#0c0f16",
+      "ntp_text": "#e6edf7",
+      "ntp_card_background": "#1d2330"
+    }
+  }
+}
