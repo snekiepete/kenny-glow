@@ -93,6 +93,13 @@ def desktop_files():
     return out
 
 
+# Native Linux games name their own windows; Proton games are steam_app_<appid>.
+# Find a game's name with: xprop WM_CLASS (then click the game window).
+NATIVE_WINDOWS = {
+    "1295660": "Civ7_linux_Vulkan_FinalRelease",     # Sid Meier's Civilization VII
+}
+
+
 def tag_steam_windows():
     """Steam's game shortcuts don't say which window is the game's. Proton games' windows are
     named steam_app_<appid>, so add StartupWMClass=steam_app_<appid>: the dock then matches the
@@ -104,9 +111,18 @@ def tag_steam_windows():
         except OSError:
             continue
         m = re.search(r"^Exec=.*steam://rungameid/(\d+)", s, re.M)
-        if not m or re.search(r"^StartupWMClass=", s, re.M):
+        if not m:
             continue
-        s = s.rstrip("\n") + f"\nStartupWMClass=steam_app_{m.group(1)}\n"
+        want = NATIVE_WINDOWS.get(m.group(1), f"steam_app_{m.group(1)}")
+        have = re.search(r"^StartupWMClass=(.*)$", s, re.M)
+        if have and have.group(1).strip() == want:
+            continue
+        if have and not have.group(1).startswith("steam_app_"):
+            continue                      # set by hand: leave it
+        if have:
+            s = s[:have.start()] + f"StartupWMClass={want}" + s[have.end():]
+        else:
+            s = s.rstrip("\n") + f"\nStartupWMClass={want}\n"
         with open(f, "w", encoding="utf-8") as fh:
             fh.write(s)
 
