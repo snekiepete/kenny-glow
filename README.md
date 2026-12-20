@@ -53,6 +53,7 @@ GPL-3.0-or-later (see `LICENSE`). Third-party icons and their credits are listed
 
 ```bash
 ./install.sh              # install or update every theme (real copies, not links)
+./install.sh --system     # refresh rEFInd, Plymouth and the login background (sudo)
 ./install.sh --uninstall  # remove them from your home folder
 ```
 

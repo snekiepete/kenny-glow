@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Kenny Glow: install the themes from this repo as real copies (not links) in your home folder.
 #
-#   ./install.sh              install / update everything
+#   ./install.sh              install / update everything in your home folder (+ login-screen theme copies)
+#   ./install.sh --system     refresh the boot and login art: rEFInd, Plymouth, login background (sudo)
 #   ./install.sh --uninstall  remove what this script installs from your home folder
 #
 # What goes where:
@@ -14,11 +15,15 @@
 #     (a dock theme you saved yourself under the same name is kept, not overwritten)
 # System copies: if a Kenny Glow theme is also installed system-wide (/usr/share/icons or
 # /usr/share/themes, which the login screen reads), that copy is refreshed too (asks for sudo).
-# Boot themes (rEFInd, Plymouth) are installed by their own packages, not here.
+# --system only refreshes what is already installed (it never switches themes or adds new ones):
+#   refind/<theme>       -> <EFI partition>/EFI/refind/themes/<theme>
+#   plymouth/<theme>     -> /usr/share/plymouth/themes/<theme>  (boot image rebuilt if the active theme changed)
+#   login background     -> /usr/share/backgrounds/kenny-glow/<file>  (files matched by name in the repo)
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 ICONS=~/.local/share/icons THEMES=~/.themes CD=~/.config/cairo-dock
 UNINSTALL=0; [ "${1:-}" = "--uninstall" ] && UNINSTALL=1
+SYSTEM=0; [ "${1:-}" = "--system" ] && SYSTEM=1
 
 # src|destination folder|kind   (kind "keep": don't overwrite a real folder the user owns)
 items() {
@@ -53,6 +58,48 @@ refresh_system() {   # system-wide copy the login screen uses, only if already t
   if [ -f "$sys/icon-theme.cache" ]; then sudo gtk-update-icon-cache -q -f -t "$sys" || true; fi
   echo "  refreshed $sys"
 }
+
+if [ $SYSTEM = 1 ]; then
+  echo "Refreshing Kenny Glow boot and login art from $REPO:"
+  # rEFInd, on the EFI partition (wherever it is mounted)
+  rd=""; for e in /efi /boot/efi /boot; do sudo test -d "$e/EFI/refind" && { rd="$e/EFI/refind"; break; }; done
+  if [ -n "$rd" ]; then
+    for t in "$REPO"/refind/*/; do
+      t=${t%/}; n=$(basename "$t")
+      sudo test -d "$rd/themes/$n" || continue
+      if sudo diff -rq "$t" "$rd/themes/$n" >/dev/null 2>&1; then echo "  up to date $rd/themes/$n"; continue; fi
+      sudo rm -rf "$rd/themes/$n"; sudo cp -r "$t" "$rd/themes/$n"; echo "  refreshed $rd/themes/$n"
+    done
+  else echo "  (rEFInd not found, skipped)"; fi
+  # Plymouth
+  active=$(sed -n 's/^Theme=//p' /etc/plymouth/plymouthd.conf 2>/dev/null | head -1)
+  rebuild=0
+  for t in "$REPO"/plymouth/*/; do
+    t=${t%/}; n=$(basename "$t"); dst=/usr/share/plymouth/themes/$n
+    [ -d "$dst" ] || continue
+    if diff -rq "$t" "$dst" >/dev/null 2>&1; then echo "  up to date $dst"; continue; fi
+    sudo rm -rf "$dst"; sudo cp -r "$t" "$dst"; echo "  refreshed $dst"
+    [ "$n" = "$active" ] && rebuild=1
+  done
+  if [ $rebuild = 1 ]; then
+    echo "  the active boot splash ($active) changed: rebuilding the boot image"
+    if command -v mkinitcpio >/dev/null; then sudo mkinitcpio -P >/dev/null && echo "  boot image rebuilt (mkinitcpio)"
+    elif command -v dracut >/dev/null; then sudo dracut --force >/dev/null && echo "  boot image rebuilt (dracut)"
+    else echo "  rebuild your initramfs yourself (no mkinitcpio or dracut found)"; fi
+  fi
+  # login screen background and logo: refresh files that exist under the same name in the repo
+  bg=/usr/share/backgrounds/kenny-glow
+  if [ -d "$bg" ]; then
+    for f in "$bg"/*; do
+      [ -f "$f" ] || continue
+      src=$(find "$REPO" -path "$REPO/.git" -prune -o -type f -name "$(basename "$f")" -print | head -1)
+      [ -n "$src" ] || { echo "  kept       $f (not in the repo)"; continue; }
+      if cmp -s "$src" "$f"; then echo "  up to date $f"; else sudo install -m644 "$src" "$f"; echo "  refreshed $f"; fi
+    done
+  fi
+  echo "Done."
+  exit 0
+fi
 
 if [ $UNINSTALL = 1 ]; then
   echo "Removing Kenny Glow themes from your home folder:"
