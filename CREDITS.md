@@ -41,3 +41,10 @@ endorsed by NVIDIA.
 
 ROG and the ROG logo are trademarks of ASUSTeK Computer Inc. This icon is used only to mark
 ROG Control Center; Kenny Glow is not affiliated with or endorsed by ASUS.
+
+### steam.png (`Kenny-Glow/<size>/apps/steam.png`, 16-512 px)
+- Jeff Peterson's own artwork (source: `art/steam-art.png`), redrawn as Kenny Glow yellow glass in the
+  style of the Games controller by `tools/steam_glass.py`.
+
+Steam is a trademark of Valve Corporation in the U.S. and other countries. This icon is used only to mark
+the Steam launcher; Kenny Glow is not affiliated with or endorsed by Valve.
