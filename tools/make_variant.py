@@ -323,6 +323,8 @@ def main():
                     continue
                 if f.endswith(".svg"):
                     s = open(p, encoding="utf-8", errors="surrogateescape").read()
+                    if 'kenny-variant: keep' in s:    # drawn in its own colours on purpose
+                        continue
                     n = shift.svg(s)
                     if n != s:
                         d = os.path.join(dst_theme, rel)

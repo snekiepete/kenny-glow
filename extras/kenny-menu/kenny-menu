@@ -30,6 +30,8 @@ SECTIONS = [
      ["OnlyOffice", "ONLYOFFICE*", "LibreOffice*"]),
     ("multimedia", "Multimedia", "applications-multimedia",
      ["Volume Control", "Flameshot"]),
+    ("games", "Games", "applications-games",
+     ["Steam"]),
     ("accessories", "Accessories", "applications-accessories",
      ["ROXTerm", "L3afpad", "PCMan File Manager", "Task Manager", "Arch-Update"]),
     ("system", "System", "applications-system",
@@ -46,7 +48,10 @@ SUBMENUS = {
 BY_CATEGORY = {"Network": "internet", "Office": "office", "AudioVideo": "multimedia", "Audio": "multimedia",
                "Video": "multimedia", "Graphics": "multimedia", "Utility": "accessories",
                "System": "system", "Settings": "settings", "Development": "accessories",
-               "Game": "multimedia", "Education": "office", "Science": "office"}
+               "Game": "games", "Education": "office", "Science": "office"}
+FIRST_CATEGORIES = {"Game"}
+# a section's own app listed first, then a separator, then the rest A-Z
+SECTION_FIRST = {"games": "Steam"}
 HIDE = ["Avahi*", "Qt V4L2*", "CMake", "Vim", "UXTerm", "XTerm", "Cairo-Dock (Fallback Mode)", "About Xfce",
         "Settings Editor", "Settings Manager", "Accessibility", "Color Profiles", "Default Applications",
         "Preferred Applications", "File Manager", "Terminal Emulator", "Mail Reader", "Web Browser",
@@ -106,7 +111,9 @@ def main():
             continue
         sid = next((s for s, _, _, pats in SECTIONS if matches(name, pats)), None)
         if not sid:
-            sid = next((BY_CATEGORY[c] for c in cats if c in BY_CATEGORY), "accessories")
+            # a game is a game even if it also lists Network etc. (Steam's game shortcuts do)
+            first = [c for c in cats if c in FIRST_CATEGORIES] + [c for c in cats if c not in FIRST_CATEGORIES]
+            sid = next((BY_CATEGORY[c] for c in first if c in BY_CATEGORY), "accessories")
         placed[sid].append((fid, name))
         names_done.add(name)
 
@@ -136,7 +143,12 @@ def main():
                         '        <Separator/>', '        <Merge type="files"/>', '      </Layout>']
             xml += ['    </Menu>']
         xml += ['    <Include>'] + [f'      <Filename>{escape(fid)}</Filename>' for fid, _ in placed[sid]] + \
-               ['    </Include>', '  </Menu>']
+               ['    </Include>']
+        lead = [fid for fid, nm in placed[sid] if nm == SECTION_FIRST.get(sid)]
+        if lead and len(placed[sid]) > 1:
+            xml += ['    <Layout>', f'      <Filename>{escape(lead[0])}</Filename>', '      <Separator/>',
+                    '      <Merge type="menus"/>', '      <Merge type="files"/>', '    </Layout>']
+        xml += ['  </Menu>']
     xml += ['  <Layout>'] + [f'    <Menuname>{escape(t)}</Menuname>' for _, t, _, _ in SECTIONS] + \
            ['    <Merge type="menus"/>', '  </Layout>', '</Menu>', '']
     with open(MENU, "w") as fh:
