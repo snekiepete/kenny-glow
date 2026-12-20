@@ -4,8 +4,8 @@
 Uses the Kenny Glow ROG Control Center icons (Jeff's ROG artwork with a GPU card badge):
 rog-control-center-gpu-active while the GPU is awake, -gpu-sleeping while it is powered down, and
 -gpu-off if no NVIDIA GPU is found. The state comes from the kernel's runtime power
-status in /sys, which never wakes the card (nvidia-smi does). The tooltip names the programs using
-the GPU, found by which processes have an NVIDIA device open (also without waking it).
+status in /sys, which never wakes the card (nvidia-smi does). The hover label is just the GPU
+and its state, e.g. "RTX 4080: Active".
 
 Left click opens ROG Control Center. Right click: a menu with ROG Control Center, what's using the
 GPU, and Quit. One copy at a time; re-registers when the tray comes back after a dock restart.
@@ -82,41 +82,6 @@ def power_state(d):
         return "unknown"
 
 
-def gpu_users():
-    """Names of programs with /dev/nvidia<N> open (our own user's processes only)."""
-    names = []
-    me = os.getpid()
-    for p in glob.glob("/proc/[0-9]*"):
-        pid = int(p[6:])
-        if pid == me:
-            continue
-        try:
-            fds = os.listdir(p + "/fd")
-        except OSError:
-            continue
-        hit = False
-        for fd in fds:
-            try:
-                t = os.readlink(f"{p}/fd/{fd}")
-            except OSError:
-                continue
-            if t.startswith("/dev/nvidia") and t[11:].isdigit():
-                hit = True
-                break
-        if not hit:
-            continue
-        try:
-            argv0 = open(p + "/cmdline", "rb").read().split(b"\0")[0].decode(errors="replace")
-        except OSError:
-            argv0 = ""
-        n = argv0.replace("\\", "/").rsplit("/", 1)[-1] or open(p + "/comm").read().strip()
-        if n.lower().endswith(".exe"):
-            n = n[:-4]
-        if n and n not in names:
-            names.append(n)
-    return names
-
-
 class GpuTray:
     def __init__(self):
         self.session = Gio.bus_get_sync(Gio.BusType.SESSION)
@@ -144,20 +109,13 @@ class GpuTray:
 
     def tooltip(self):
         if not self.dev:
-            return ("GPU", "No NVIDIA GPU found")
-        if self.state == "active":
-            users = gpu_users()
-            body = "Active" + (": " + ", ".join(users) if users else "")
-        elif self.state == "suspended":
-            body = "Suspended (powered down to save battery)"
-        else:
-            body = self.state.capitalize()
-        return (self.name, body)
+            return ("GPU", "Not found")
+        return (self.name, {"active": "Active", "suspended": "Suspended"}.get(self.state, self.state.capitalize()))
 
     def poll(self):
         old, old_tip = self.state, self.tip
         self.update()
-        self.tip = self.tooltip()      # while active this also notices games starting and quitting
+        self.tip = self.tooltip()
         if self.state != old:
             self.session.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewIcon", None)
         if self.tip != old_tip:
