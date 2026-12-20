@@ -186,6 +186,10 @@ def main():
         n = sys.argv[sys.argv.index("--startup-volume") + 1]
         run("pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{int(n)}%")
     VolumeTray()
+    # one copy at a time: a newer copy (next login) takes this name and the older one exits
+    Gio.bus_own_name(Gio.BusType.SESSION, "org.kenny.VolumeTray",
+                     Gio.BusNameOwnerFlags.ALLOW_REPLACEMENT | Gio.BusNameOwnerFlags.REPLACE,
+                     None, None, lambda *a: os._exit(0))
     GLib.MainLoop().run()
 
 
