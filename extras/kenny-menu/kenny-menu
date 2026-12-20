@@ -93,6 +93,24 @@ def desktop_files():
     return out
 
 
+def tag_steam_windows():
+    """Steam's game shortcuts don't say which window is the game's. Proton games' windows are
+    named steam_app_<appid>, so add StartupWMClass=steam_app_<appid>: the dock then matches the
+    running game to its shortcut and shows the game's icon instead of the window's own."""
+    import re
+    for f in glob.glob(os.path.join(HOME, ".local", "share", "applications", "*.desktop")):
+        try:
+            s = open(f, encoding="utf-8").read()
+        except OSError:
+            continue
+        m = re.search(r"^Exec=.*steam://rungameid/(\d+)", s, re.M)
+        if not m or re.search(r"^StartupWMClass=", s, re.M):
+            continue
+        s = s.rstrip("\n") + f"\nStartupWMClass=steam_app_{m.group(1)}\n"
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write(s)
+
+
 def main():
     if "--undo" in sys.argv:
         for p in [MENU] + glob.glob(os.path.join(DIRS, "kenny-*.directory")):
@@ -100,6 +118,7 @@ def main():
                 os.remove(p)
         print("Removed: Cairo-Dock's menu is back to the system layout (restart the dock to see it).")
         return
+    tag_steam_windows()
     placed = {sid: [] for sid, *_ in SECTIONS}
     subplaced = {(sid, sub): [] for sid, subs in SUBMENUS.items() for sub, *_ in subs}
     hidden, names_done = [], set()
