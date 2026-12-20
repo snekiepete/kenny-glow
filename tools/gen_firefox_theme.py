@@ -31,7 +31,7 @@ def manifest(key, name, glow, light, deep):
     })
     return {
         "manifest_version": 2,
-        "name": name + " (Firefox)",
+        "name": name,   # Mozilla refuses add-on names containing "Firefox"
         "version": VERSION,
         "description": f"{name}: dark glass with a {('cyan' if key == 'kenny-glow' else 'denim')} glow, "
                        "to match the Kenny Glow desktop.",

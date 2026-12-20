@@ -15,6 +15,7 @@
 #     (a dock theme you saved yourself under the same name is kept, not overwritten)
 #   extras/thunderbird-theme/*.xpi            Thunderbird themes: an installed copy in your
 #                                             Thunderbird profile is updated (seen at next start)
+#   extras/firefox-theme/signed/*.xpi         Firefox themes (Mozilla-signed): same, for Firefox
 # System copies: if a Kenny Glow theme is also installed system-wide (/usr/share/icons or
 # /usr/share/themes, which the login screen reads), that copy is refreshed too (asks for sudo).
 # --system only refreshes what is already installed (it never switches themes or adds new ones):
@@ -123,17 +124,17 @@ items | while IFS='|' read -r src dir kind; do
     "$THEMES") refresh_system "$src" /usr/share/themes;;
   esac
 done
-# Thunderbird themes: update the copy Thunderbird keeps in its profile, if that theme is installed
-for x in "$REPO"/extras/thunderbird-theme/*.xpi; do
+# Thunderbird and Firefox themes: update the copy kept in the app's profile, if that theme is installed
+for x in "$REPO"/extras/thunderbird-theme/*.xpi "$REPO"/extras/firefox-theme/signed/*.xpi; do
   [ -f "$x" ] || continue
   id=$(python3 -c 'import json,sys,zipfile; m=json.loads(zipfile.ZipFile(sys.argv[1]).read("manifest.json")); g=(m.get("browser_specific_settings") or m.get("applications") or {}).get("gecko",{}); print(g.get("id",""))' "$x" 2>/dev/null || true)
   [ -n "$id" ] || continue
-  for prof in ~/.thunderbird/*/ ~/.config/thunderbird/*/; do
+  for prof in ~/.thunderbird/*/ ~/.config/thunderbird/*/ ~/.mozilla/firefox/*/ ~/.config/mozilla/firefox/*/; do
     dst="${prof}extensions/$id.xpi"
     [ -f "$dst" ] || continue
     if cmp -s "$x" "$dst"; then echo "  up to date $dst"; continue; fi
     cp "$x" "$dst.kg-new" && mv "$dst.kg-new" "$dst"
-    echo "  updated   $dst$(pgrep -x thunderbird >/dev/null && echo '  (restart Thunderbird to see it)')"
+    echo "  updated   $dst  (seen the next time the app starts)"
   done
 done
 # drop any leftover links into an old repo location (e.g. after moving the repo)
