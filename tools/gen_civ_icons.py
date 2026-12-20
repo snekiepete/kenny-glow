@@ -199,7 +199,7 @@ def numeral(text="VI"):
 
 
 # Steam app id -> numeral (Civilization V, VI, VII)
-GAMES = {"8930": "V", "289070": "VI"}   # Civ VII: Jeff's own art (art/civ7-art.png, gen_art_icon.py)
+GAMES = {"289070": "VI"}   # Civ VII: Jeff's own art (art/civ7-art.png, gen_art_icon.py)
 
 
 def build(text="VI", metal="silver"):

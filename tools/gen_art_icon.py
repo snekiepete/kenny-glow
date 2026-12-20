@@ -2,12 +2,14 @@
 """Turn a piece of Jeff's own artwork into a set of PNG icons (16-512 px) in the theme.
 Artwork that already has a transparent background is used as is; artwork on solid black gets the
 black around it made transparent (only black touching the edge, with a soft edge).
-Usage: gen_art_icon.py ART.png ICON_NAME THEME_DIR    (writes THEME_DIR/<n>x<n>/apps/ICON_NAME.png)
+Artwork that fills its whole square (a painting) can be made a tile instead: --tile rounds the
+corners and adds a thin gold rim.
+Usage: gen_art_icon.py ART.png ICON_NAME THEME_DIR [--tile]   (writes THEME_DIR/<n>x<n>/apps/ICON_NAME.png)
 e.g.   gen_art_icon.py art/civ7-art.png steam_icon_1295660 Kenny-Glow"""
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter  # noqa: F401
 
 SIZES = (16, 22, 24, 32, 48, 64, 96, 128, 256, 512)
 
@@ -35,12 +37,29 @@ def cut_black(img):
     return out
 
 
+def tile(img, radius=0.16):
+    """Rounded corners and a thin gold rim, for artwork that fills its square."""
+    n = max(img.size)
+    img = img.resize((n, n), Image.LANCZOS)
+    mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, n - 1, n - 1), radius=int(n * radius), fill=255)
+    out = img.copy()
+    out.putalpha(mask)
+    w = max(2, n // 90)
+    ImageDraw.Draw(out).rounded_rectangle((w // 2, w // 2, n - 1 - w // 2, n - 1 - w // 2), radius=int(n * radius),
+                                          outline=(255, 214, 120, 255), width=w)
+    return out
+
+
 def main():
-    if len(sys.argv) != 4:
+    args = [a for a in sys.argv[1:] if a != "--tile"]
+    if len(args) != 3:
         sys.exit(__doc__)
-    art, name, theme = sys.argv[1:]
+    art, name, theme = args
     img = Image.open(art).convert("RGBA")
-    if not has_transparency(img):
+    if "--tile" in sys.argv:
+        img = tile(img)
+    elif not has_transparency(img):
         img = cut_black(img)
     img = img.crop(img.getbbox())
     s = max(img.size)
