@@ -47,6 +47,7 @@ SECTIONS = [
 SUBMENUS = {
     "internet": [("remmina", "Remmina", "org.remmina.Remmina", ["Remmina", "KennyGentoo-PI*"])],
     "games": [("library", "Library", "kenny-games", [])],
+    "office": [("libreoffice", "LibreOffice", "libreoffice-startcenter", ["LibreOffice*"])],
 }
 # sub-menus filled by category: any app with this category (and no rule of its own) goes there
 SUBMENU_BY_CATEGORY = {"Game": ("games", "library")}
@@ -206,6 +207,12 @@ def main():
         print(f"{title}: " + ", ".join(subs + [n for _, n in placed[sid]]))
     print("Hidden: " + ", ".join(n for _, n in hidden))
     print(f"Wrote {MENU}")
+    # applications.menu link: menus load even without XDG_MENU_PREFIX=gnome-
+    link = os.path.join(os.path.dirname(MENU), "applications.menu")
+    if os.path.realpath(link) != os.path.realpath(MENU):
+        if os.path.lexists(link):
+            os.remove(link)
+        os.symlink(os.path.basename(MENU), link)
 
 
 if __name__ == "__main__":
