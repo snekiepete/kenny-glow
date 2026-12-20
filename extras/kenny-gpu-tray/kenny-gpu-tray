@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""kenny-gpu-tray: the discrete NVIDIA GPU as a native tray item (StatusNotifierItem) for Cairo-Tray.
+
+Uses the Kenny Glow ROG Control Center icons (Jeff's ROG artwork with a GPU card badge):
+rog-control-center-gpu-active while the GPU is awake, -gpu-sleeping while it is powered down, and
+-gpu-off if no NVIDIA GPU is found. The state comes from the kernel's runtime power
+status in /sys, which never wakes the card (nvidia-smi does). The tooltip names the programs using
+the GPU, found by which processes have an NVIDIA device open (also without waking it).
+
+Left click opens ROG Control Center. Right click: a menu with ROG Control Center, what's using the
+GPU, and Quit. One copy at a time; re-registers when the tray comes back after a dock restart.
+Needs python-gobject and GTK 3.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gio, GLib, Gtk  # noqa: E402
+
+WATCHER = "org.kde.StatusNotifierWatcher"
+ITEM_PATH = "/StatusNotifierItem"
+BUS_NAME = "org.kenny.GpuTray"
+POLL_MS = 2000
+
+XML = """<node><interface name="org.kde.StatusNotifierItem">
+<property name="Category" type="s" access="read"/>
+<property name="Id" type="s" access="read"/>
+<property name="Title" type="s" access="read"/>
+<property name="Status" type="s" access="read"/>
+<property name="WindowId" type="i" access="read"/>
+<property name="IconName" type="s" access="read"/>
+<property name="IconThemePath" type="s" access="read"/>
+<property name="IconPixmap" type="a(iiay)" access="read"/>
+<property name="OverlayIconName" type="s" access="read"/>
+<property name="AttentionIconName" type="s" access="read"/>
+<property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
+<property name="ItemIsMenu" type="b" access="read"/>
+<property name="Menu" type="o" access="read"/>
+<method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="ContextMenu"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+<method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
+<signal name="NewTitle"/>
+<signal name="NewIcon"/>
+<signal name="NewToolTip"/>
+<signal name="NewStatus"><arg type="s"/></signal>
+</interface></node>"""
+
+
+def find_gpu():
+    """(sysfs dir, name) of the NVIDIA display device, or (None, None)."""
+    for d in sorted(glob.glob("/sys/bus/pci/devices/*")):
+        try:
+            vendor = open(os.path.join(d, "vendor")).read().strip()
+            cls = open(os.path.join(d, "class")).read().strip()
+        except OSError:
+            continue
+        if vendor == "0x10de" and cls.startswith("0x03"):
+            return d, gpu_name(d)
+    return None, None
+
+
+def gpu_name(d):
+    try:
+        out = subprocess.run(["lspci", "-s", os.path.basename(d)[5:]], capture_output=True, text=True).stdout
+        name = out.split(": ", 1)[1].strip()
+        if "[" in name and "]" in name:
+            name = name[name.rfind("[") + 1:name.rfind("]")]
+        return name.replace(" Laptop GPU", "").replace("GeForce ", "") or "NVIDIA GPU"
+    except Exception:
+        return "NVIDIA GPU"
+
+
+def power_state(d):
+    try:
+        return open(os.path.join(d, "power", "runtime_status")).read().strip()
+    except OSError:
+        return "unknown"
+
+
+def gpu_users():
+    """Names of programs with /dev/nvidia<N> open (our own user's processes only)."""
+    names = []
+    me = os.getpid()
+    for p in glob.glob("/proc/[0-9]*"):
+        pid = int(p[6:])
+        if pid == me:
+            continue
+        try:
+            fds = os.listdir(p + "/fd")
+        except OSError:
+            continue
+        hit = False
+        for fd in fds:
+            try:
+                t = os.readlink(f"{p}/fd/{fd}")
+            except OSError:
+                continue
+            if t.startswith("/dev/nvidia") and t[11:].isdigit():
+                hit = True
+                break
+        if not hit:
+            continue
+        try:
+            argv0 = open(p + "/cmdline", "rb").read().split(b"\0")[0].decode(errors="replace")
+        except OSError:
+            argv0 = ""
+        n = argv0.replace("\\", "/").rsplit("/", 1)[-1] or open(p + "/comm").read().strip()
+        if n.lower().endswith(".exe"):
+            n = n[:-4]
+        if n and n not in names:
+            names.append(n)
+    return names
+
+
+class GpuTray:
+    def __init__(self):
+        self.session = Gio.bus_get_sync(Gio.BusType.SESSION)
+        self.dev, self.name = find_gpu()
+        self.state = None
+        self.name_id = f"org.kde.StatusNotifierItem-{os.getpid()}-1"
+        self.update()
+        node = Gio.DBusNodeInfo.new_for_xml(XML)
+        self.session.register_object(ITEM_PATH, node.interfaces[0], self.on_call, self.on_get, None)
+        Gio.bus_own_name_on_connection(self.session, self.name_id, Gio.BusNameOwnerFlags.NONE, self.on_name, None)
+        GLib.timeout_add(POLL_MS, self.poll)
+
+    # ------------------------------------------------------------------ state
+    def update(self):
+        self.state = power_state(self.dev) if self.dev else "missing"
+
+    def icon(self):
+        if self.state == "active":
+            return "rog-control-center-gpu-active"
+        if self.state in ("suspended", "suspending", "resuming"):
+            return "rog-control-center-gpu-sleeping"
+        return "rog-control-center-gpu-off"
+
+    def tooltip(self):
+        if not self.dev:
+            return ("GPU", "No NVIDIA GPU found")
+        if self.state == "active":
+            users = gpu_users()
+            body = "Active" + (": " + ", ".join(users) if users else "")
+        elif self.state == "suspended":
+            body = "Suspended (powered down to save battery)"
+        else:
+            body = self.state.capitalize()
+        return (self.name, body)
+
+    def poll(self):
+        old = self.state
+        self.update()
+        if self.state != old:
+            for sig in ("NewIcon", "NewToolTip"):
+                self.session.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", sig, None)
+        return True
+
+    # ------------------------------------------------------------------ tray item
+    def on_name(self, conn, name):
+        Gio.bus_watch_name_on_connection(self.session, WATCHER, Gio.BusNameWatcherFlags.NONE, self.on_watcher, None)
+
+    def on_watcher(self, conn, name, owner):
+        conn.call(WATCHER, "/StatusNotifierWatcher", WATCHER, "RegisterStatusNotifierItem",
+                  GLib.Variant("(s)", (self.name_id,)), None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+    def on_get(self, conn, sender, path, iface, prop):
+        if prop == "ToolTip":
+            t = self.tooltip()
+            return GLib.Variant("(sa(iiay)ss)", (self.icon(), [], t[0], t[1]))
+        v = {
+            "Category": GLib.Variant("s", "Hardware"),
+            "Id": GLib.Variant("s", "kenny-gpu-tray"),
+            "Title": GLib.Variant("s", "GPU"),
+            "Status": GLib.Variant("s", "Active"),
+            "WindowId": GLib.Variant("i", 0),
+            "IconName": GLib.Variant("s", self.icon()),
+            "IconThemePath": GLib.Variant("s", ""),
+            "IconPixmap": GLib.Variant("a(iiay)", []),
+            "OverlayIconName": GLib.Variant("s", ""),
+            "AttentionIconName": GLib.Variant("s", ""),
+            "ItemIsMenu": GLib.Variant("b", False),
+            "Menu": GLib.Variant("o", "/NO_DBUSMENU"),
+        }
+        return v.get(prop)
+
+    def on_call(self, conn, sender, path, iface, method, params, inv):
+        if method == "Activate":
+            open_rogcc()
+        elif method in ("ContextMenu", "SecondaryActivate"):
+            x, y = params.unpack()
+            GLib.idle_add(self.show_menu, x, y)
+        inv.return_value(None)
+
+    def show_menu(self, x, y):
+        self.update()
+        menu = Gtk.Menu()
+        it = Gtk.MenuItem(label="Open ROG Control Center")
+        it.connect("activate", lambda *_: open_rogcc())
+        menu.append(it)
+        menu.append(Gtk.SeparatorMenuItem())
+        t = self.tooltip()
+        info = Gtk.MenuItem(label=f"{t[0]}: {t[1]}")
+        info.set_sensitive(False)
+        menu.append(info)
+        menu.append(Gtk.SeparatorMenuItem())
+        q = Gtk.MenuItem(label="Quit GPU tray icon")
+        q.connect("activate", lambda *_: Gtk.main_quit())
+        menu.append(q)
+        menu.show_all()
+        self.menu = menu  # keep a reference while it's open
+        menu.popup(None, None, lambda m, *a: (x, y, True), None, 3, Gtk.get_current_event_time())
+        return False
+
+
+def open_rogcc():
+    for cmd in ("rog-control-center",):
+        if shutil.which(cmd):
+            subprocess.Popen([cmd], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+
+
+def main():
+    GpuTray()
+    # one copy at a time: a newer copy (next login) takes this name and the older one exits
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS_NAME,
+                     Gio.BusNameOwnerFlags.ALLOW_REPLACEMENT | Gio.BusNameOwnerFlags.REPLACE,
+                     None, None, lambda *a: os._exit(0))
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
