@@ -25,20 +25,20 @@
   --color-greyneutral-11: #aab3c5 !important;
   --color-dull-12: #e6edf7 !important;
   --color-greyneutral-12: #e6edf7 !important;
-  --color-accent-1: #0a1222 !important;
-  --color-blue-1: #0a1222 !important;
-  --color-accent-2: #0e1830 !important;
-  --color-blue-2: #0e1830 !important;
-  --color-accent-3: #12234a !important;
-  --color-blue-3: #12234a !important;
-  --color-accent-4: #172d5f !important;
-  --color-blue-4: #172d5f !important;
-  --color-accent-5: #1c3874 !important;
-  --color-blue-5: #1c3874 !important;
-  --color-accent-6: #22448a !important;
-  --color-blue-6: #22448a !important;
-  --color-accent-7: #2a54a6 !important;
-  --color-blue-7: #2a54a6 !important;
+  --color-accent-1: #0b0e14 !important;
+  --color-blue-1: #0b0e14 !important;
+  --color-accent-2: #0e121a !important;
+  --color-blue-2: #0e121a !important;
+  --color-accent-3: #111721 !important;
+  --color-blue-3: #111721 !important;
+  --color-accent-4: #141c29 !important;
+  --color-blue-4: #141c29 !important;
+  --color-accent-5: #182131 !important;
+  --color-blue-5: #182131 !important;
+  --color-accent-6: #1e2f4f !important;
+  --color-blue-6: #1e2f4f !important;
+  --color-accent-7: #25417a !important;
+  --color-blue-7: #25417a !important;
   --color-accent-8: #3366c4 !important;
   --color-blue-8: #3366c4 !important;
   --color-accent-9: #3d82e6 !important;
@@ -62,7 +62,7 @@
   box-shadow: 0 0 9px 1px var(--kg-glow-soft) !important;
 }
 
-::selection { background: #2a54a6; color: #ffffff; }
+::selection { background: #25417a; color: #ffffff; }
 
 /* the selected game in the library list (tagged by the theme script): glowing edge, like a focused field */
 [data-kg-selected] {

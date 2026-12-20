@@ -20,17 +20,18 @@ import json
 import os
 import sys
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # dark glass greys, step 1 (app background) .. 12 (brightest text): same family as the GTK theme
 DULL = ["#080a0f", "#0b0e14", "#0f1218", "#13171f", "#171b24", "#1c212c",
         "#252b38", "#343c4d", "#5a6478", "#6b7589", "#aab3c5", "#e6edf7"]
 ACCENTS = {
     # folder: (display name, 12-step accent: backgrounds 1-5, borders 6-8, solid 9-10, text 11-12)
-    "KennyGlow": ("Kenny Glow", ["#081820", "#0b2029", "#0e2c38", "#103a4a", "#13485c", "#16586f",
-                                 "#1a6c87", "#1f86a6", "#3fd8ff", "#5ef2ff", "#8cefff", "#d4fbff"]),
-    "KennyGlowDenim": ("Kenny Glow Denim", ["#0a1222", "#0e1830", "#12234a", "#172d5f", "#1c3874",
-                                            "#22448a", "#2a54a6", "#3366c4", "#3d82e6", "#5f9ff2",
+    # steps 1-5 are tinted panel backgrounds: near-neutral glass with only a hint of the colour
+    "KennyGlow": ("Kenny Glow", ["#0b0f13", "#0d1318", "#10181e", "#131d25", "#16232c", "#1a3a47",
+                                 "#1e5468", "#1f86a6", "#3fd8ff", "#5ef2ff", "#8cefff", "#d4fbff"]),
+    "KennyGlowDenim": ("Kenny Glow Denim", ["#0b0e14", "#0e121a", "#111721", "#141c29", "#182131",
+                                            "#1e2f4f", "#25417a", "#3366c4", "#3d82e6", "#5f9ff2",
                                             "#8cbcff", "#d6e8ff"]),
 }
 STEAM_YELLOW = "#ffd140"     # the Steam icon's glass yellow, for small highlights
