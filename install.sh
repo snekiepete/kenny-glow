@@ -43,15 +43,15 @@ place() {   # copy src into dir, replacing a link or an older copy
   echo "  installed $dest"
 }
 
-refresh_system() {   # system-wide copies the login screen uses, only if already there
-  local src="$1" name sys
-  name=$(basename "$src")
-  for sys in "/usr/share/icons/$name" "/usr/share/themes/$name"; do
-    [ -d "$sys" ] || continue
-    sudo rm -rf "$sys"; sudo cp -a "$src" "$sys"
-    [ -f "$sys/icon-theme.cache" ] && sudo gtk-update-icon-cache -q -f -t "$sys" || true
-    echo "  refreshed $sys"
-  done
+refresh_system() {   # system-wide copy the login screen uses, only if already there
+  # icon themes go to /usr/share/icons and GTK themes to /usr/share/themes, never crossed:
+  # the icon theme and the GTK theme are both named Kenny-Glow
+  local src="$1" sysdir="$2" sys
+  sys="$sysdir/$(basename "$src")"
+  [ -d "$sys" ] || return 0
+  sudo rm -rf "$sys"; sudo cp -a "$src" "$sys"
+  if [ -f "$sys/icon-theme.cache" ]; then sudo gtk-update-icon-cache -q -f -t "$sys" || true; fi
+  echo "  refreshed $sys"
 }
 
 if [ $UNINSTALL = 1 ]; then
@@ -69,7 +69,10 @@ fi
 echo "Installing Kenny Glow from $REPO:"
 items | while IFS='|' read -r src dir kind; do place "$src" "$dir" "$kind"; done
 items | while IFS='|' read -r src dir kind; do
-  case "$dir" in "$ICONS"|"$THEMES") refresh_system "$src";; esac
+  case "$dir" in
+    "$ICONS") refresh_system "$src" /usr/share/icons;;
+    "$THEMES") refresh_system "$src" /usr/share/themes;;
+  esac
 done
 # drop any leftover links into an old repo location (e.g. after moving the repo)
 find "$ICONS" "$THEMES" "$CD/extras/clock" "$CD/extras/gauges" "$CD/themes" -maxdepth 1 -xtype l -name 'Kenny-Glow*' -print -delete 2>/dev/null | sed 's/^/  removed dead link /' || true
