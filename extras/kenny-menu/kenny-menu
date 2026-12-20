@@ -58,7 +58,7 @@ BY_CATEGORY = {"Network": "internet", "Office": "office", "AudioVideo": "multime
 FIRST_CATEGORIES = {"Game"}
 # a section's own app listed first, then a separator, then the rest A-Z
 SECTION_FIRST = {"games": "Steam"}
-HIDE = ["Avahi*", "Qt V4L2*", "CMake", "Vim", "UXTerm", "XTerm", "Cairo-Dock (Fallback Mode)", "About Xfce",
+HIDE = ["*lstopo*", "Avahi*", "Qt V4L2*", "CMake", "Vim", "UXTerm", "XTerm", "Cairo-Dock (Fallback Mode)", "About Xfce",
         "Settings Editor", "Settings Manager", "Accessibility", "Color Profiles", "Default Applications",
         "Preferred Applications", "File Manager", "Terminal Emulator", "Mail Reader", "Web Browser",
         "Appearance"]
