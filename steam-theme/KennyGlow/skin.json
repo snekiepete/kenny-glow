@@ -1,0 +1,18 @@
+{
+  "name": "Kenny Glow",
+  "author": "Jeff Peterson",
+  "description": "Kenny Glow: dark glass with a cyan glow, to match the Kenny Glow desktop.",
+  "version": "1.0.0",
+  "tags": [
+    "dark",
+    "glass",
+    "kenny-glow"
+  ],
+  "github": {
+    "owner": "snekiepete",
+    "repo_name": "kenny-glow"
+  },
+  "header_image": "https://raw.githubusercontent.com/snekiepete/kenny-glow/main/backgrounds/greeter-logo.png",
+  "splash_image": "https://raw.githubusercontent.com/snekiepete/kenny-glow/main/backgrounds/greeter-logo.png",
+  "UseDefaultPatches": true
+}

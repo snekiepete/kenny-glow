@@ -16,6 +16,8 @@
 #   extras/thunderbird-theme/*.xpi            Thunderbird themes: an installed copy in your
 #                                             Thunderbird profile is updated (seen at next start)
 #   extras/firefox-theme/signed/*.xpi         Firefox themes (Mozilla-signed): same, for Firefox
+#   steam-theme/*                             Steam client themes -> ~/.steam/steam/millennium/themes/
+#                                             (only when Millennium is installed; pick one in Steam)
 # System copies: if a Kenny Glow theme is also installed system-wide (/usr/share/icons or
 # /usr/share/themes, which the login screen reads), that copy is refreshed too (asks for sudo).
 # --system only refreshes what is already installed (it never switches themes or adds new ones):
@@ -36,6 +38,9 @@ items() {
   for d in "$REPO"/cairo-dock/clock/*/; do [ -d "$d" ] && echo "${d%/}|$CD/extras/clock|copy"; done
   for d in "$REPO"/cairo-dock/gauges/*/; do [ -d "$d" ] && echo "${d%/}|$CD/extras/gauges|copy"; done
   for d in "$REPO"/cairo-dock/theme/*/; do [ -d "$d" ] && echo "${d%/}|$CD/themes|keep"; done
+  if [ -d ~/.steam/steam/millennium/themes ]; then
+    for d in "$REPO"/steam-theme/*/; do [ -d "$d" ] && echo "${d%/}|$HOME/.steam/steam/millennium/themes|copy"; done
+  fi
   true
 }
 
