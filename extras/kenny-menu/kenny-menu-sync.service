@@ -1,0 +1,9 @@
+[Unit]
+Description=KennyDE: rebuild the Applications Menu layout (kenny-menu)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kenny-menu
+
+[Install]
+WantedBy=default.target

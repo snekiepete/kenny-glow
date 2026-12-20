@@ -9,6 +9,9 @@ Apps are placed by their menu name (the rules below); anything new that no rule 
 its usual section by category, so newly installed apps still show up. Apps in HIDE are left out
 of the menu only: nothing is uninstalled, and they still run from a terminal.
 
+Installed games go in Games > Library (Kenny Glow cartridge icon); kenny-menu-sync.path re-runs
+kenny-menu whenever a menu entry is added or removed, so new games show up by themselves.
+
 Usage: kenny-menu            write the menu (and show where each app went)
        kenny-menu --undo     remove it (back to the system menu)
 """
@@ -43,7 +46,10 @@ SECTIONS = [
 # sub-menus inside a section: section id -> [(sub id, menu name, icon, app names)]
 SUBMENUS = {
     "internet": [("remmina", "Remmina", "org.remmina.Remmina", ["Remmina", "KennyGentoo-PI*"])],
+    "games": [("library", "Library", "kenny-games", [])],
 }
+# sub-menus filled by category: any app with this category (and no rule of its own) goes there
+SUBMENU_BY_CATEGORY = {"Game": ("games", "library")}
 # where anything new goes, by its first main category
 BY_CATEGORY = {"Network": "internet", "Office": "office", "AudioVideo": "multimedia", "Audio": "multimedia",
                "Video": "multimedia", "Graphics": "multimedia", "Utility": "accessories",
@@ -110,6 +116,11 @@ def main():
             names_done.add(name)
             continue
         sid = next((s for s, _, _, pats in SECTIONS if matches(name, pats)), None)
+        csub = next((SUBMENU_BY_CATEGORY[c] for c in cats if c in SUBMENU_BY_CATEGORY), None)
+        if not sid and csub:                 # e.g. every installed game -> Games > Library
+            subplaced[csub].append((fid, name))
+            names_done.add(name)
+            continue
         if not sid:
             # a game is a game even if it also lists Network etc. (Steam's game shortcuts do)
             first = [c for c in cats if c in FIRST_CATEGORIES] + [c for c in cats if c not in FIRST_CATEGORIES]
@@ -145,7 +156,8 @@ def main():
         xml += ['    <Include>'] + [f'      <Filename>{escape(fid)}</Filename>' for fid, _ in placed[sid]] + \
                ['    </Include>']
         lead = [fid for fid, nm in placed[sid] if nm == SECTION_FIRST.get(sid)]
-        if lead and len(placed[sid]) > 1:
+        has_subs = any(subplaced[(sid, sb)] for sb, *_ in SUBMENUS.get(sid, []))
+        if lead and (len(placed[sid]) > 1 or has_subs):
             xml += ['    <Layout>', f'      <Filename>{escape(lead[0])}</Filename>', '      <Separator/>',
                     '      <Merge type="menus"/>', '      <Merge type="files"/>', '    </Layout>']
         xml += ['  </Menu>']
