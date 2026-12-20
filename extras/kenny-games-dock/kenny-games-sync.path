@@ -1,0 +1,9 @@
+[Unit]
+Description=Kenny Glow: watch for games being installed or removed
+
+[Path]
+PathChanged=%h/.local/share/applications
+Unit=kenny-games-sync.service
+
+[Install]
+WantedBy=default.target

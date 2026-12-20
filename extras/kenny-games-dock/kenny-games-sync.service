@@ -1,0 +1,9 @@
+[Unit]
+Description=Kenny Glow: keep the Cairo-Dock Games sub-dock in step with installed games
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kenny-games-sync
+
+[Install]
+WantedBy=default.target
