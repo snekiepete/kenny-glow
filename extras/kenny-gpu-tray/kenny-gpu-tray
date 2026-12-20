@@ -13,6 +13,7 @@ Needs python-gobject and GTK 3.
 """
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -65,14 +66,13 @@ def find_gpu():
 
 
 def gpu_name(d):
+    """Short name, e.g. "RTX 4080" (lspci says "GeForce RTX 4080 Max-Q / Mobile")."""
     try:
         out = subprocess.run(["lspci", "-s", os.path.basename(d)[5:]], capture_output=True, text=True).stdout
-        name = out.split(": ", 1)[1].strip()
-        if "[" in name and "]" in name:
-            name = name[name.rfind("[") + 1:name.rfind("]")]
-        return name.replace(" Laptop GPU", "").replace("GeForce ", "") or "NVIDIA GPU"
     except Exception:
-        return "NVIDIA GPU"
+        out = ""
+    m = re.search(r"\b((?:RTX|GTX|MX)\s?A?\d{3,4}(?:\s?Ti)?(?:\s?SUPER)?)", out)
+    return m.group(1) if m else "NVIDIA GPU"
 
 
 def power_state(d):
