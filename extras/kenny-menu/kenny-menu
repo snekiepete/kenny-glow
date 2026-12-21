@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """kenny-menu: lays out the Applications Menu (Cairo-Dock's GMenu) in KennyDE's sections.
 
-Writes ~/.config/menus/gnome-applications.menu (Cairo-Dock's menu reads "gnome-applications.menu",
+Writes ~/.config/menus/kenny-applications.menu (KennyDE: XDG_MENU_PREFIX=kenny-; gnome- and plain links
+point at it). Older note: (Cairo-Dock's menu reads "gnome-applications.menu",
 and a copy in your own config folder takes priority over the system one) and a .directory file
 per section in ~/.local/share/desktop-directories (section names and Kenny Glow icons).
 
@@ -22,7 +23,7 @@ import sys
 from xml.sax.saxutils import escape
 
 HOME = os.path.expanduser("~")
-MENU = os.path.join(HOME, ".config", "menus", "gnome-applications.menu")
+MENU = os.path.join(HOME, ".config", "menus", "kenny-applications.menu")
 DIRS = os.path.join(HOME, ".local", "share", "desktop-directories")
 
 # section id: (menu name, icon, app names; a name ending in * matches the beginning)
@@ -248,12 +249,14 @@ def main():
         print(f"{title}: " + ", ".join(subs + [n for _, n in placed[sid]]))
     print("Hidden: " + ", ".join(n for _, n in hidden))
     print(f"Wrote {MENU}")
-    # applications.menu link: menus load even without XDG_MENU_PREFIX=gnome-
-    link = os.path.join(os.path.dirname(MENU), "applications.menu")
-    if os.path.realpath(link) != os.path.realpath(MENU):
-        if os.path.lexists(link):
-            os.remove(link)
-        os.symlink(os.path.basename(MENU), link)
+    # KennyDE sets XDG_MENU_PREFIX=kenny-; these links make the same menu load where the prefix
+    # is gnome- (plain Openbox / older sessions) or not set at all
+    for alias in ("applications.menu", "gnome-applications.menu"):
+        link = os.path.join(os.path.dirname(MENU), alias)
+        if os.path.realpath(link) != os.path.realpath(MENU):
+            if os.path.lexists(link):
+                os.remove(link)
+            os.symlink(os.path.basename(MENU), link)
 
 
 if __name__ == "__main__":
