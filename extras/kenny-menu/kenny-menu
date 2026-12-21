@@ -210,7 +210,7 @@ def main():
     os.makedirs(DIRS, exist_ok=True)
     xml = ['<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"',
            ' "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">',
-           '<!-- KennyDE Applications Menu, written by kenny-menu: run "kenny-menu --undo" to remove -->',
+           '<!-- KennyDE Applications Menu, written by kenny-menu: run kenny-menu with the undo option to remove -->',
            '<Menu>', '  <Name>Applications</Name>', '  <Directory>X-GNOME-Menu-Applications.directory</Directory>',
            '  <DefaultAppDirs/>', '  <DefaultDirectoryDirs/>', '  <DefaultMergeDirs/>']
     for sid, title, icon, _ in SECTIONS:
@@ -241,8 +241,26 @@ def main():
         xml += ['  </Menu>']
     xml += ['  <Layout>'] + [f'    <Menuname>{escape(t)}</Menuname>' for _, t, _, _ in SECTIONS] + \
            ['    <Merge type="menus"/>', '  </Layout>', '</Menu>', '']
-    with open(MENU, "w") as fh:
-        fh.write("\n".join(xml))
+    text = "\n".join(xml)
+    # never hand the dock a broken menu: an invalid file makes it show an empty menu and stop
+    # watching for changes until it restarts
+    import xml.etree.ElementTree as ET
+    try:
+        ET.fromstring(text.split("\n", 2)[2])
+    except ET.ParseError as e:
+        sys.exit(f"kenny-menu: generated menu is not valid XML ({e}); kept the old one")
+    try:
+        same = open(MENU, encoding="utf-8").read() == text
+    except OSError:
+        same = False
+    if same:
+        print(f"{MENU} unchanged")
+    else:
+        # write a temp file, then rename it over the menu in one step
+        tmp = MENU + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, MENU)
     for sid, title, _, _ in SECTIONS:
         subs = [f"{st} > (" + ", ".join(n for _, n in subplaced[(sid, sb)]) + ")"
                 for sb, st, _, _ in SUBMENUS.get(sid, []) if subplaced[(sid, sb)]]
