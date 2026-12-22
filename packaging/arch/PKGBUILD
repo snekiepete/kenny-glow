@@ -1,0 +1,36 @@
+# Maintainer: Jeff Peterson (snekiepete)
+pkgname=kenny-glow-theme
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Kenny Glow: glass-and-glow icon, cursor, GTK and Openbox themes (Kenny-Glow and Kenny-Glow-Denim)"
+arch=('any')
+url="https://github.com/snekiepete/kenny-glow"
+license=('GPL-3.0-or-later')
+makedepends=('git')
+optdepends=('gtk-engine-murrine: GTK 2 apps'
+            'openbox: the Openbox window themes')
+source=("kenny-glow::git+https://github.com/snekiepete/kenny-glow.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd kenny-glow
+  printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+  cd kenny-glow
+  install -d "$pkgdir/usr/share/icons" "$pkgdir/usr/share/themes"
+  # icon themes and cursor themes
+  cp -a Kenny-Glow Kenny-Glow-Denim "$pkgdir/usr/share/icons/"
+  for d in cursors/*/; do cp -a "${d%/}" "$pkgdir/usr/share/icons/"; done
+  # GTK + Openbox themes
+  for d in themes/Kenny-Glow*/; do cp -a "${d%/}" "$pkgdir/usr/share/themes/"; done
+  # caches are rebuilt by pacman's icon-cache hook; drop any copied in
+  find "$pkgdir/usr/share/icons" -name icon-theme.cache -delete
+  find "$pkgdir" \( -name '*.bak*' -o -name '__pycache__' \) -prune -exec rm -rf {} +
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  for f in CREDITS CREDITS.md; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+  done
+  true
+}
