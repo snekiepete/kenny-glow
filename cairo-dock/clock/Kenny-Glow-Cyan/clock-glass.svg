@@ -6,6 +6,8 @@
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
   </defs>
+<g transform="translate(7 7) scale(0.86)">
   <path d="M8 46 A42 42 0 0 1 92 46 Q50 34 8 46 Z" fill="url(#gl)"/>
   <ellipse cx="33" cy="20" rx="7" ry="3.2" transform="rotate(-28 33 20)" fill="#ffffff" opacity="0.35"/>
+</g>
 </svg>

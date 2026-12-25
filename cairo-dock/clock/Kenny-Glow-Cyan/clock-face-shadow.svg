@@ -4,5 +4,7 @@
       <stop offset="0.82" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.45"/>
     </radialGradient>
   </defs>
+<g transform="translate(7 7) scale(0.86)">
   <circle cx="50" cy="50" r="44" fill="url(#vig)"/>
+</g>
 </svg>

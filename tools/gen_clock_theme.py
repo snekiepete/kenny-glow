@@ -25,15 +25,23 @@ ORANGE = ("#ffd166", "#ff7a3d")  # the touchpad-tray mouse: light end, deep end
 DARK = "#141821"
 
 
+# The clock is drawn at this share of its square, centred, so it has equal breathing room on every
+# side in the dock whatever sits next to it (the frame used to run edge to edge).
+SCALE = 0.86
+
+
 def svg(body, defs=""):
+    o = 50 * (1 - SCALE)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">\n'
-            + (f"  <defs>\n{defs}  </defs>\n" if defs else "") + body + "</svg>\n")
+            + (f"  <defs>\n{defs}  </defs>\n" if defs else "")
+            + f'<g transform="translate({o:g} {o:g}) scale({SCALE:g})">\n' + body + "</g>\n</svg>\n")
 
 
 def hand_svg(body, defs=""):
     # hands: pivot at (0,0), pointing right; same 100x100 page as the default theme.
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">\n'
-            + (f"  <defs>\n{defs}  </defs>\n" if defs else "") + body + "</svg>\n")
+            + (f"  <defs>\n{defs}  </defs>\n" if defs else "")
+            + f'<g transform="scale({SCALE:g})">\n' + body + "</g>\n</svg>\n")
 
 
 def build():
