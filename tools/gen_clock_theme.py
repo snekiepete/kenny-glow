@@ -144,7 +144,7 @@ README = "Kenny Glow: glossy dark glass face, chrome-banded, glowing cyan ring, 
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow"
+    out = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow-Cyan"
     os.makedirs(out, exist_ok=True)
     files = build()
     for name, data in files.items():

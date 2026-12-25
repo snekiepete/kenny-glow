@@ -2,7 +2,7 @@
 """Kenny Glow battery icons for xfce4-power-manager's tray icon, made from the Cairo-Dock
 Kenny Glow battery gauge (gen_dock_gauges.py) and the charge bolt.
 
-Usage (from the repo root): python3 tools/gen_power_icons.py [THEME_DIR]   (default Kenny-Glow)
+Usage (from the repo root): python3 tools/gen_power_icons.py [THEME_DIR]   (default Kenny-Glow-Cyan)
   writes PNGs to THEME_DIR/<size>x<size>/status/:
     battery-level-{0,10,...,100}-symbolic.png, battery-level-{N}-charging-symbolic.png,
     battery-level-100-charged-symbolic.png, battery-missing-symbolic.png, ac-adapter(-symbolic).png
@@ -84,11 +84,11 @@ def with_badge(battery, badge):
 
 
 def main():
-    theme = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow"
+    theme = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow-Cyan"
     tmp = tempfile.mkdtemp()
     subprocess.run([sys.executable, os.path.join(HERE, "gen_dock_gauges.py"), tmp], check=True,
                    capture_output=True)
-    g = os.path.join(tmp, "gauges", "Kenny-Glow-Battery")
+    g = os.path.join(tmp, "gauges", "Kenny-Glow-Cyan-Battery")
     bolt = render(os.path.join(tmp, "kenny-glow-charge.svg"), tmp, "bolt")
     plugged = svg_png(badge_svg(bolt_glyph(), *CYAN), tmp, "plugged")
     icons = {}

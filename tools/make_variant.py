@@ -5,23 +5,23 @@ Usage (from the repo root):  python3 tools/make_variant.py denim
                              python3 tools/make_variant.py denim --dock [SOURCE_DOCK_THEME]
 
 What it makes:
-  Kenny-Glow-<Name>/             icon theme that inherits Kenny-Glow; holds only the icons that change
+  Kenny-Glow-<Name>/             icon theme that inherits Kenny-Glow-Cyan; holds only the icons that change
   themes/Kenny-Glow-<Name>/      Openbox theme (and index.theme)
 
 How:
   1. Every icon generator in tools/ is run from a temporary copy in which the cyan palette is
      swapped for the variant's palette, so generated icons come out exactly as designed.
-     Each result replaces the icon of the same name wherever it lives in Kenny-Glow/.
+     Each result replaces the icon of the same name wherever it lives in Kenny-Glow-Cyan/.
   2. Every other icon (hand-drawn SVGs, raster PNG sets) is recoloured: cyan hues are moved to the
      variant's hue. SVG colours are rewritten in place; PNGs need python-pillow and python-numpy.
   3. The Openbox theme generator is run the same way as in step 1.
-Icons that don't contain cyan are left out, so they fall through to Kenny-Glow.
+Icons that don't contain cyan are left out, so they fall through to Kenny-Glow-Cyan.
 
 With --dock it makes the Cairo-Dock side instead:
   cairo-dock/clock/Kenny-Glow-<Name>/         clock theme
   cairo-dock/gauges/Kenny-Glow-<Name>-*/      gauge themes (volume, battery)
   cairo-dock/theme/Kenny-Glow-<Name>/         full dock theme, made from SOURCE_DOCK_THEME
-                                              (default: cairo-dock/theme/Kenny-Glow): cyan colours
+                                              (default: cairo-dock/theme/Kenny-Glow-Cyan): cyan colours
                                               and images recoloured, and its clock and gauge
                                               themes pointed at the variant's
 """
@@ -176,7 +176,7 @@ def dock(variant, src):
     shift = HueShift(hl, hd, vl, vd)
     cmap = colour_map(pal, shift)
     cd = os.path.join(repo, "cairo-dock")
-    src = src or os.path.join(cd, "theme", "Kenny-Glow")
+    src = src or os.path.join(cd, "theme", "Kenny-Glow-Cyan")
     src = os.path.realpath(src)
     tmp = tempfile.mkdtemp(prefix="kg-dock-")
     try:
@@ -188,18 +188,18 @@ def dock(variant, src):
             shutil.rmtree(out, ignore_errors=True)
             subprocess.run([sys.executable, g, out], check=True, capture_output=True)
             print(f"  clock theme: cairo-dock/clock/{name}")
-        # gauges: Kenny-Glow-Volume -> Kenny-Glow-<Name>-Volume
+        # gauges: Kenny-Glow-Cyan-Volume -> Kenny-Glow-<Name>-Volume
         g = os.path.join(tools, "gen_dock_gauges.py")
         if os.path.exists(g):
             out = os.path.join(tmp, "gauges-out")
             subprocess.run([sys.executable, g, out], check=True, capture_output=True)
             for d in sorted(os.listdir(os.path.join(out, "gauges"))):
-                nd = d.replace("Kenny-Glow", name, 1)
+                nd = d.replace("Kenny-Glow-Cyan", name, 1)
                 dst = os.path.join(cd, "gauges", nd)
                 shutil.rmtree(dst, ignore_errors=True)
                 shutil.copytree(os.path.join(out, "gauges", d), dst)
                 x = os.path.join(dst, "theme.xml")
-                t = open(x).read().replace("<name>Kenny Glow ", f"<name>Kenny Glow {suffix} ")
+                t = open(x).read().replace("<name>Kenny Glow Cyan ", f"<name>Kenny Glow {suffix} ")
                 open(x, "w").write(t)
                 print(f"  gauge theme: cairo-dock/gauges/{nd}")
     finally:
@@ -210,7 +210,7 @@ def dock(variant, src):
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(src, dst, symlinks=False, ignore=shutil.ignore_patterns("*.bak", "*~"))
     n_col = n_img = 0
-    ref = re.compile(r"Kenny-Glow(?!-" + suffix + r")(?=$|[;\s\n]|-Volume|-Battery)", re.M)
+    ref = re.compile(r"Kenny-Glow-Cyan(?!-" + suffix + r")(?=$|[;\s\n]|-Volume|-Battery)", re.M)
 
     def floats(m):
         nonlocal n_col
@@ -256,7 +256,7 @@ def main():
         sys.exit("usage: make_variant.py {" + ",".join(VARIANTS) + "} [--dock [SOURCE_DOCK_THEME]]")
     suffix, pal, hl, hd, vl, vd = VARIANTS[sys.argv[1]]
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    src_theme = os.path.join(repo, "Kenny-Glow")
+    src_theme = os.path.join(repo, "Kenny-Glow-Cyan")
     name = f"Kenny-Glow-{suffix}"
     dst_theme = os.path.join(repo, name)
     shift = HueShift(hl, hd, vl, vd)
@@ -307,7 +307,7 @@ def main():
                         if os.path.islink(os.path.join(src_theme, rel)):
                             continue
                         if os.path.islink(p) or open(p, "rb").read() == open(os.path.join(src_theme, rel), "rb").read():
-                            continue        # no cyan in it: leave it to Kenny-Glow
+                            continue        # no cyan in it: leave it to Kenny-Glow-Cyan
                         put(rel, copy_from=p)
                         n_gen += 1
         print(f"  {n_gen} generated icons rebuilt in {suffix}")
@@ -367,8 +367,8 @@ def main():
         # index.theme: same directories, inherits the cyan theme for everything not here
         it = open(os.path.join(src_theme, "index.theme")).read()
         it = re.sub(r"^Name=.*$", f"Name=Kenny Glow {suffix}", it, count=1, flags=re.M)
-        it = re.sub(r"^Comment=.*$", f"Comment=Kenny Glow in {suffix.lower()} (inherits Kenny Glow)", it, count=1, flags=re.M)
-        it = re.sub(r"^Inherits=(.*)$", r"Inherits=Kenny-Glow,\1", it, count=1, flags=re.M)
+        it = re.sub(r"^Comment=.*$", f"Comment=Kenny Glow in {suffix.lower()} (inherits Kenny Glow Cyan)", it, count=1, flags=re.M)
+        it = re.sub(r"^Inherits=(.*)$", r"Inherits=Kenny-Glow-Cyan,\1", it, count=1, flags=re.M)
         put("index.theme", it)
         # empty dirs from failed PNG writes
         for root, dirs, files in os.walk(dst_theme, topdown=False):
@@ -407,7 +407,7 @@ def main():
                           else f"  GTK theme failed: {r.stderr.strip()[-300:]}")
                 else:
                     print("  GTK theme skipped: install sassc (sudo pacman -S sassc) and run this again")
-            base_it = os.path.join(repo, "themes", "Kenny-Glow", "index.theme")
+            base_it = os.path.join(repo, "themes", "Kenny-Glow-Cyan", "index.theme")
             if os.path.exists(base_it):
                 t = open(base_it).read()
                 t = re.sub(r"^Name=.*$", f"Name=Kenny Glow {suffix}", t, flags=re.M)

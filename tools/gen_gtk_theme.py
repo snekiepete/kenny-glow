@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the Kenny Glow GTK 3 theme (themes/Kenny-Glow/gtk-3.0).
+"""Build the Kenny Glow GTK 3 theme (themes/Kenny-Glow-Cyan/gtk-3.0).
 
 It compiles GTK 3.24's own Adwaita stylesheet (vendored in tools/gtk/adwaita,
 LGPL-2.1-or-later) with the Kenny Glow palette and glossy buttons, then adds
 kenny.scss for the glow details, so every widget is covered. Needs `sassc`.
-Usage: gen_gtk_theme.py OUTDIR   (e.g. themes/Kenny-Glow/gtk-3.0)
+Usage: gen_gtk_theme.py OUTDIR   (e.g. themes/Kenny-Glow-Cyan/gtk-3.0)
 """
 import os
 import re
@@ -137,7 +137,7 @@ widget "gtk-tooltip*" style "kenny-tooltip"
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "themes/Kenny-Glow/gtk-3.0"
+    out = sys.argv[1] if len(sys.argv) > 1 else "themes/Kenny-Glow-Cyan/gtk-3.0"
     if not shutil.which("sassc"):
         raise SystemExit("sassc is needed (sudo pacman -S sassc)")
     with tempfile.TemporaryDirectory() as tmp:

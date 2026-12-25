@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate Cairo-Dock gauge themes in the Kenny Glow style.
 
-  Kenny-Glow-Volume   for the Sound Control (AlsaMixer) applet: glass speaker in a
+  Kenny-Glow-Cyan-Volume   for the Sound Control (AlsaMixer) applet: glass speaker in a
                       glowing level ring; waves light up as the volume rises;
                       muted = red X
-  Kenny-Glow-Battery  for the Power Manager applet: glass battery filling with the
+  Kenny-Glow-Cyan-Battery  for the Power Manager applet: glass battery filling with the
                       charge (green -> amber -> red); no battery = dashed outline
   kenny-glow-charge.svg  charging emblem (lightning bolt), overlaid by Power Manager
 
@@ -136,18 +136,18 @@ def write(path, data):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
-    vol = os.path.join(out, "gauges", "Kenny-Glow-Volume")
-    bat = os.path.join(out, "gauges", "Kenny-Glow-Battery")
+    vol = os.path.join(out, "gauges", "Kenny-Glow-Cyan-Volume")
+    bat = os.path.join(out, "gauges", "Kenny-Glow-Cyan-Battery")
     files = [f"{i}.svg" for i in range(LEVELS)]
     for i in range(LEVELS):
         write(os.path.join(vol, files[i]), volume(i))
         write(os.path.join(bat, files[i]), battery(i))
     write(os.path.join(vol, "undef.svg"), volume_muted())
     write(os.path.join(bat, "undef.svg"), battery_none())
-    write(os.path.join(vol, "theme.xml"), theme_xml("Kenny Glow Volume", files, "undef.svg"))
-    write(os.path.join(bat, "theme.xml"), theme_xml("Kenny Glow Battery", files, "undef.svg"))
+    write(os.path.join(vol, "theme.xml"), theme_xml("Kenny Glow Cyan Volume", files, "undef.svg"))
+    write(os.path.join(bat, "theme.xml"), theme_xml("Kenny Glow Cyan Battery", files, "undef.svg"))
     write(os.path.join(out, "kenny-glow-charge.svg"), charge_emblem())
-    print(f"wrote Kenny-Glow-Volume, Kenny-Glow-Battery and kenny-glow-charge.svg to {out}")
+    print(f"wrote Kenny-Glow-Cyan-Volume, Kenny-Glow-Cyan-Battery and kenny-glow-charge.svg to {out}")
 
 
 if __name__ == "__main__":

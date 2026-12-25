@@ -9,7 +9,7 @@
 
 The ROG artwork is Jeff's glowing ROG icon from this theme (256x256/apps/rog-control-center.png),
 falling back to the one the rog-control-center-x11 package installs. The results are git-ignored.
-  gen_rog_eye_icons.py Kenny-Glow/scalable/apps
+  gen_rog_eye_icons.py Kenny-Glow-Cyan/scalable/apps
 """
 import base64
 import os
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from kenny_badge import badge_svg, OK, ATTN, IDLE  # noqa: E402
 
-THEME_BASE = os.path.join(HERE, "..", "Kenny-Glow", "256x256", "apps", "rog-control-center.png")
+THEME_BASE = os.path.join(HERE, "..", "Kenny-Glow-Cyan", "256x256", "apps", "rog-control-center.png")
 BASE = THEME_BASE if os.path.isfile(THEME_BASE) else "/usr/share/icons/hicolor/512x512/apps/rog-control-center.png"
 STATES = {"rog-control-center-gpu-sleeping": ("nvidia", OK),
           "rog-control-center-gpu-active": ("nvidia", ATTN),

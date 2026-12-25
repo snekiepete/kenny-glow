@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Touchpad tray icons (touchpad-tray): the Kenny Glow glass touchpad with the standard tray badge
 (kenny_badge.py): theme colour "ON" when the touchpad is enabled, red "OFF" when it's disabled.
-Usage (from the repo root): python3 tools/gen_touchpad_tray_icons.py [OUT_DIR]  (default Kenny-Glow/scalable/apps)
+Usage (from the repo root): python3 tools/gen_touchpad_tray_icons.py [OUT_DIR]  (default Kenny-Glow-Cyan/scalable/apps)
 """
 import os
 import sys
@@ -72,7 +72,7 @@ TOUCHPAD = """
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join("Kenny-Glow", "scalable", "apps")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join("Kenny-Glow-Cyan", "scalable", "apps")
     os.makedirs(out, exist_ok=True)
     for name, text, cols in (("touchpad-tray-on", "ON", OK), ("touchpad-tray-off", "OFF", BAD)):
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'

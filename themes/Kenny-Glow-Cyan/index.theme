@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=X-GNOME-Metatheme
-Name=Kenny-Glow
+Name=Kenny Glow Cyan
 Comment=Kenny Glow: dark glass with a cyan glow
 Encoding=UTF-8
 
 [X-GNOME-Metatheme]
-GtkTheme=Kenny-Glow
-IconTheme=Kenny-Glow
+GtkTheme=Kenny-Glow-Cyan
+IconTheme=Kenny-Glow-Cyan
 CursorTheme=ArchCursorTheme

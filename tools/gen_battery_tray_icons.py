@@ -2,7 +2,7 @@
 """Icons for kenny-battery-tray (Cairo-Tray's battery item): the Kenny Glow battery gauge from the
 dock (gen_dock_gauges.py) with a glass badge in the shared tray badge spot.
 
-Usage (from the repo root): python3 tools/gen_battery_tray_icons.py [THEME_DIR]  (default Kenny-Glow)
+Usage (from the repo root): python3 tools/gen_battery_tray_icons.py [THEME_DIR]  (default Kenny-Glow-Cyan)
   writes THEME_DIR/scalable/status/:
     kenny-battery-0 .. kenny-battery-100   on battery: badge with the exact percentage, rim cyan from
                                             50%, amber at 30-49%, red below 30%
@@ -34,10 +34,10 @@ def icon(gauge_svg, badge=""):
 
 
 def main():
-    theme = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow"
+    theme = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow-Cyan"
     tmp = tempfile.mkdtemp()
     subprocess.run([sys.executable, os.path.join(HERE, "gen_dock_gauges.py"), tmp], check=True, capture_output=True)
-    g = os.path.join(tmp, "gauges", "Kenny-Glow-Battery")
+    g = os.path.join(tmp, "gauges", "Kenny-Glow-Cyan-Battery")
     gauges = {i: open(os.path.join(g, f"{i}.svg")).read() for i in range(11)}
     out = os.path.join(theme, "scalable", "status")
     os.makedirs(out, exist_ok=True)

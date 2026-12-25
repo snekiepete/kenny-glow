@@ -5,7 +5,7 @@ black around it made transparent (only black touching the edge, with a soft edge
 Artwork that fills its whole square (a painting) can be made a tile instead: --tile rounds the
 corners and adds a thin gold rim.
 Usage: gen_art_icon.py ART.png ICON_NAME THEME_DIR [--tile]   (writes THEME_DIR/<n>x<n>/apps/ICON_NAME.png)
-e.g.   gen_art_icon.py art/civ7-art.png steam_icon_1295660 Kenny-Glow"""
+e.g.   gen_art_icon.py art/civ7-art.png steam_icon_1295660 Kenny-Glow-Cyan"""
 import os
 import sys
 

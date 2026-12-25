@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the Kenny Glow Openbox theme (themes/Kenny-Glow/openbox-3).
+"""Generate the Kenny Glow Openbox theme (themes/Kenny-Glow-Cyan/openbox-3).
 
 Window buttons are glossy glass keys: each button's background is a raised split
 gradient (lit cyan on hover, red for close), and the symbol is a 1-bit XBM mask in
 one colour per state (Openbox can't shade a symbol). `kennyde.glow.color` tells
 Desktop Preferences which colour picom should glow in (Openbox ignores it).
-Usage: gen_openbox_theme.py OUTDIR   (e.g. themes/Kenny-Glow/openbox-3)
+Usage: gen_openbox_theme.py OUTDIR   (e.g. themes/Kenny-Glow-Cyan/openbox-3)
 """
 import math
 import os
@@ -352,7 +352,7 @@ def bullet():
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "themes/Kenny-Glow/openbox-3"
+    out = sys.argv[1] if len(sys.argv) > 1 else "themes/Kenny-Glow-Cyan/openbox-3"
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "themerc"), "w") as fh:
         fh.write(THEMERC)

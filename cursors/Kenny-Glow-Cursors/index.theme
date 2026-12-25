@@ -1,3 +1,4 @@
 [Icon Theme]
-Name=Kenny Glow Cursors
-Comment=Crystal Arch A pointer with Kenny Glow glass cursors
+Name=Kenny Glow Cursors (old name)
+Comment=The old name of Kenny Glow Cyan Cursors, kept so existing settings keep working.
+Inherits=Kenny-Glow-Cyan-Cursors

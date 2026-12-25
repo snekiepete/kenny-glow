@@ -6,7 +6,8 @@
 #   ./install.sh --uninstall  remove what this script installs from your home folder
 #
 # What goes where:
-#   Kenny-Glow, Kenny-Glow-Denim              icon themes    -> ~/.local/share/icons/
+#   Kenny-Glow-Cyan, Kenny-Glow-Denim         icon themes    -> ~/.local/share/icons/
+#   Kenny-Glow (hidden stand-in, old name)    icon themes    -> ~/.local/share/icons/
 #   cursors/*                                 cursor themes  -> ~/.local/share/icons/
 #   themes/Kenny-Glow*                        GTK + Openbox  -> ~/.themes/
 #   cairo-dock/clock/*                        clock themes   -> ~/.config/cairo-dock/extras/clock/
@@ -32,7 +33,7 @@ SYSTEM=0; [ "${1:-}" = "--system" ] && SYSTEM=1
 
 # src|destination folder|kind   (kind "keep": don't overwrite a real folder the user owns)
 items() {
-  for d in Kenny-Glow Kenny-Glow-Denim; do [ -d "$REPO/$d" ] && echo "$REPO/$d|$ICONS|copy"; done
+  for d in Kenny-Glow Kenny-Glow-Cyan Kenny-Glow-Denim; do [ -d "$REPO/$d" ] && echo "$REPO/$d|$ICONS|copy"; done
   for d in "$REPO"/cursors/*/; do [ -d "$d" ] && echo "${d%/}|$ICONS|copy"; done
   for d in "$REPO"/themes/Kenny-Glow*/; do [ -d "$d" ] && echo "${d%/}|$THEMES|copy"; done
   for d in "$REPO"/cairo-dock/clock/*/; do [ -d "$d" ] && echo "${d%/}|$CD/extras/clock|copy"; done
@@ -58,7 +59,7 @@ place() {   # copy src into dir, replacing a link or an older copy
 
 refresh_system() {   # system-wide copy the login screen uses, only if already there
   # icon themes go to /usr/share/icons and GTK themes to /usr/share/themes, never crossed:
-  # the icon theme and the GTK theme are both named Kenny-Glow
+  # the icon theme and the GTK theme are both named Kenny-Glow-Cyan
   local src="$1" sysdir="$2" sys
   sys="$sysdir/$(basename "$src")"
   [ -d "$sys" ] || return 0
@@ -141,6 +142,15 @@ for x in "$REPO"/extras/thunderbird-theme/*.xpi "$REPO"/extras/firefox-theme/sig
     cp "$x" "$dst.kg-new" && mv "$dst.kg-new" "$dst"
     echo "  updated   $dst  (seen the next time the app starts)"
   done
+done
+# Kenny Glow became Kenny Glow Cyan (1.1.0): set aside home copies installed under the old
+# names that have no stand-in (the icon and cursor themes under the old names are hidden
+# stand-ins, refreshed above), so pickers don't show the old theme twice
+old_copies=~/.local/share/kenny-glow-old-copies
+for o in "$THEMES/Kenny-Glow" "$CD/extras/clock/Kenny-Glow" "$CD/extras/gauges/Kenny-Glow-Battery" "$CD/extras/gauges/Kenny-Glow-Volume"; do
+  [ -d "$o" ] && [ ! -L "$o" ] || continue
+  mkdir -p "$old_copies"; rm -rf "$old_copies/$(basename "$o")"; mv "$o" "$old_copies/"
+  echo "  set aside $o (old name; now Kenny-Glow-Cyan) -> $old_copies/"
 done
 # drop any leftover links into an old repo location (e.g. after moving the repo)
 find "$ICONS" "$THEMES" "$CD/extras/clock" "$CD/extras/gauges" "$CD/themes" -maxdepth 1 -xtype l -name 'Kenny-Glow*' -print -delete 2>/dev/null | sed 's/^/  removed dead link /' || true

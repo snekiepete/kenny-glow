@@ -8,4 +8,4 @@ SysTray-X → Preferences → Icon:
 - Unread mail icon: Custom icon → `thunderbird-tray-unread.png`
 - Display unread message count: off
 
-Rebuild with `python3 tools/gen_thunderbird_tray.py Kenny-Glow/512x512/apps/thunderbird.png extras/systray-x`.
+Rebuild with `python3 tools/gen_thunderbird_tray.py Kenny-Glow-Cyan/512x512/apps/thunderbird.png extras/systray-x`.

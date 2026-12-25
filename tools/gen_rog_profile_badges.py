@@ -8,7 +8,7 @@ upper-left corner for the platform profile asusd sets (Fn+F5):
   -performance   red rim, gauge needle high
 
 e.g. rog-control-center-gpu-active-performance. Run after gen_rog_eye_icons.py:
-  gen_rog_profile_badges.py Kenny-Glow/scalable/apps
+  gen_rog_profile_badges.py Kenny-Glow-Cyan/scalable/apps
 """
 import math
 import os
@@ -76,7 +76,7 @@ def profile_badge(profile):
 
 
 def main():
-    d = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow/scalable/apps"
+    d = sys.argv[1] if len(sys.argv) > 1 else "Kenny-Glow-Cyan/scalable/apps"
     n = 0
     for st in STATES:
         src = os.path.join(d, f"rog-control-center-gpu-{st}.svg")

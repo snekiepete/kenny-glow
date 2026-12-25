@@ -2,7 +2,7 @@
 """Kenny Glow cursor theme: the crystal Arch A as the pointer, glass-and-glow shapes for the rest.
 
 Usage: gen_cursors.py OUTDIR [cyan|denim]
-  writes OUTDIR/Kenny-Glow-Cursors (cyan) or OUTDIR/Kenny-Glow-Denim-Cursors (denim):
+  writes OUTDIR/Kenny-Glow-Cyan-Cursors (cyan) or OUTDIR/Kenny-Glow-Denim-Cursors (denim):
   index.theme, cursor.theme and cursors/ (Xcursor files plus the usual alias links).
 Sizes 24 to 96 in 8 px steps (every step of the cursor size setting). Needs rsvg-convert, python-pillow and python-numpy.
 The Arch A artwork is art/arch-a.png and art/arch-a-outline.png (outline = same frame, padded 36 px).
@@ -277,7 +277,7 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     variant = sys.argv[2] if len(sys.argv) > 2 else "cyan"
     shift = None
-    name = "Kenny-Glow-Cursors"
+    name = "Kenny-Glow-Cyan-Cursors"
     if variant != "cyan":
         sys.path.insert(0, HERE)
         import make_variant as mv
@@ -309,7 +309,7 @@ def main():
                     os.symlink(base, os.path.join(cur, n))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    label = "Kenny Glow" + ("" if variant == "cyan" else f" {variant.title()}")
+    label = f"Kenny Glow {variant.title()}"
     for f in ("index.theme", "cursor.theme"):
         open(os.path.join(root, f), "w").write(f"[Icon Theme]\nName={label} Cursors\n"
                                                f"Comment=Crystal Arch A pointer with Kenny Glow glass cursors\n")
